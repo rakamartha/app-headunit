@@ -1721,6 +1721,42 @@
         // 7. SINKRONISASI TERENKRIPSI PER MOBIL (PDSync v1)
         // =========================================================================
         const seenSyncNonces = {};
+        const routeRequestTimes = new Map();
+        const routeRequestInFlight = new Set();
+        const routeRequestCursor = new Map();
+        const ROUTE_REQUEST_INTERVAL_MS = 5 * 60 * 1000;
+
+        async function requestMissingRoutes(car) {
+            if (!car || !car.pairingSecret || !navigator.onLine || !PDTransport.ready()) return;
+            const now = Date.now();
+            if (routeRequestInFlight.has(car.carId) || now - (routeRequestTimes.get(car.carId) || 0) < ROUTE_REQUEST_INTERVAL_MS) return;
+            const missing = (car.tripHistory || []).filter(t => t && t.tripId && !t.route).map(t => t.tripId);
+            if (!missing.length) return;
+            const cursor = (routeRequestCursor.get(car.carId) || 0) % missing.length;
+            const tripIds = missing.slice(cursor).concat(missing.slice(0, cursor)).slice(0, 12);
+            routeRequestInFlight.add(car.carId);
+            try {
+                const session = await getSessionForCar(car);
+                if (!session) return;
+                const sealed = await PDSync.seal(session, 'service', { kind: 'route_request', tripIds });
+                if (sealed.length > PDTransport.maxPayloadBytes()) return;
+                await postSyncMessage(session.serviceTopic, sealed);
+                routeRequestTimes.set(car.carId, now);
+                routeRequestCursor.set(car.carId, (cursor + tripIds.length) % missing.length);
+            } catch (error) { console.warn('Permintaan rute gagal:', error && error.message); }
+            finally { routeRequestInFlight.delete(car.carId); }
+        }
+
+        async function acknowledgeRoute(session, tripId, route) {
+            if (!navigator.onLine || !PDTransport.ready()) return;
+            try {
+                const sealed = await PDSync.seal(session, 'service', { kind: 'route_ack', tripId, signature: JSON.stringify(route) });
+                if (sealed.length <= PDTransport.maxPayloadBytes()) await postSyncMessage(session.serviceTopic, sealed);
+            } catch (error) { console.warn('Konfirmasi rute gagal:', error && error.message); }
+        }
+        setInterval(() => {
+            Object.values(vehiclesMap).forEach(car => requestMissingRoutes(car));
+        }, ROUTE_REQUEST_INTERVAL_MS);
 
         function rememberNonce(carId, purpose, nonce) {
             if (!nonce) return false;
@@ -1803,6 +1839,7 @@
             vehiclesMap[carId] = car;
             if (!activeCarCode || !vehiclesMap[activeCarCode]) activeCarCode = carId;
             saveVehiclesToStorage();
+            requestMissingRoutes(car);
             renderHeaderAndSelector();
             syncServiceComponentsRef();
             renderActiveVehicleUI();
@@ -1911,14 +1948,22 @@
                 if (!car.pendingRoutes) car.pendingRoutes = {};
                 car.pendingRoutes[payload.tripId] = route;
                 saveVehiclesToStorage();
+                acknowledgeRoute(session, payload.tripId, route);
                 return;
             }
-            if (JSON.stringify(trip.route || null) === JSON.stringify(route)) return;
+            if (JSON.stringify(trip.route || null) === JSON.stringify(route)) {
+                // Percobaan penyimpanan sebelumnya mungkin gagal; ACK hanya
+                // setelah data benar-benar tersimpan pada localStorage.
+                saveVehiclesToStorage();
+                acknowledgeRoute(session, payload.tripId, route);
+                return;
+            }
             trip.route = route;
             if (car.pendingRoutes && car.pendingRoutes[payload.tripId]) {
                 delete car.pendingRoutes[payload.tripId];
             }
             saveVehiclesToStorage();
+            acknowledgeRoute(session, payload.tripId, route);
             if (car.carId === activeCarCode) renderActiveVehicleUI();
         }
 
@@ -2012,6 +2057,7 @@
             for (const car of paired) {
                 await pollCarTopics(car);
                 subscribeCarTopics(car);
+                requestMissingRoutes(car);
             }
             // Setelah menarik data terbaru, kirim snapshot servis lokal. Ini
             // memulihkan perubahan yang dibuat saat HP offline / headunit mati.

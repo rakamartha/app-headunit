@@ -17,6 +17,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.print.PrintAttributes
+import android.print.PrintManager
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
@@ -42,8 +44,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 class MainActivity : Activity() {
 
     private var webView: WebView? = null
+    private var printWebView: WebView? = null
     private var backNavigationPending = false
     private var connectivityManager: ConnectivityManager? = null
+    private val REQ_EXPORT_CSV = 3001
+    @Volatile private var pendingCsvContent: String? = null
 
     private data class PendingUpdate(val file: File, val sha256: String)
     @Volatile private var pendingOtaUpdate: PendingUpdate? = null
@@ -259,6 +264,39 @@ class MainActivity : Activity() {
         try { unregisterReceiver(otaDownloadReceiver) } catch (_: Throwable) {}
         pendingOtaUpdate?.file?.delete()
         pendingOtaUpdate = null
+        pendingCsvContent = null
+        try { printWebView?.destroy() } catch (_: Throwable) {}
+        printWebView = null
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_EXPORT_CSV) {
+            val csv = pendingCsvContent
+            pendingCsvContent = null
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null && csv != null) {
+                Thread {
+                    try {
+                        contentResolver.openOutputStream(uri)?.use { out ->
+                            out.write(0xEF)
+                            out.write(0xBB)
+                            out.write(0xBF)
+                            out.write(csv.toByteArray(Charsets.UTF_8))
+                            out.flush()
+                        }
+                        runOnUiThread {
+                            Toast.makeText(this, "Laporan CSV berhasil disimpan", Toast.LENGTH_SHORT).show()
+                        }
+                    } catch (e: Throwable) {
+                        runOnUiThread {
+                            Toast.makeText(this, "Gagal menyimpan CSV: ${e.message}", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }.start()
+            }
+        }
     }
 
     private fun pushOtaStatusToWeb(pct: Int, state: String, message: String) {
@@ -524,6 +562,76 @@ class MainActivity : Activity() {
                     startActivity(intent)
                 } catch (_: Throwable) {
                     Toast.makeText(context, "Koordinat Parkir: $lat, $lng", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun shareText(title: String, text: String) {
+            runOnUiThread {
+                try {
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, title)
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    startActivity(Intent.createChooser(sendIntent, title.ifBlank { "Bagikan Rekap PangLink" }))
+                } catch (_: Throwable) {
+                    Toast.makeText(context, "Tidak dapat membuka menu bagikan", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun saveCsvFile(filename: String, csvContent: String) {
+            runOnUiThread {
+                try {
+                    val cleanName = filename.trim()
+                        .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                        .ifBlank { "PangLink-Laporan.csv" }
+                        .let { if (it.endsWith(".csv", ignoreCase = true)) it else "$it.csv" }
+                    pendingCsvContent = csvContent
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "text/csv"
+                        putExtra(Intent.EXTRA_TITLE, cleanName)
+                    }
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(intent, REQ_EXPORT_CSV)
+                } catch (e: Throwable) {
+                    pendingCsvContent = null
+                    Toast.makeText(context, "Gagal membuka penyimpanan CSV: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun printHtmlReport(title: String, htmlContent: String) {
+            runOnUiThread {
+                try {
+                    val cleanTitle = title.trim().ifBlank { "Laporan PangLink" }.take(64)
+                    try { printWebView?.destroy() } catch (_: Throwable) {}
+                    val pwv = WebView(this@MainActivity)
+                    pwv.settings.javaScriptEnabled = false
+                    pwv.settings.allowFileAccess = false
+                    pwv.settings.allowContentAccess = false
+                    pwv.webViewClient = object : WebViewClient() {
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            try {
+                                val pm = getSystemService(Context.PRINT_SERVICE) as? PrintManager
+                                if (pm != null && view != null) {
+                                    val adapter = view.createPrintDocumentAdapter(cleanTitle)
+                                    pm.print(cleanTitle, adapter, PrintAttributes.Builder().build())
+                                }
+                            } catch (e: Throwable) {
+                                Toast.makeText(context, "Gagal membuka cetak PDF: ${e.message}", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                    printWebView = pwv
+                    pwv.loadDataWithBaseURL(null, htmlContent, "text/html", "UTF-8", null)
+                } catch (e: Throwable) {
+                    Toast.makeText(context, "Gagal menyiapkan laporan PDF: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }

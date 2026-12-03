@@ -131,16 +131,16 @@
                     <div class="text-[10px] font-extrabold tracking-widest text-[#00E5FF] uppercase">SINKRONISASI TERENKRIPSI</div>
                     <h3 class="text-xl font-black text-white mt-0.5">Pairing Mobil</h3>
                 </div>
-                <button onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 font-bold text-xs">✕</button>
+                <button onclick="closeAccountModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center justify-center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             </div>
 
             <div class="bg-zinc-900/80 p-4 rounded-2xl border border-zinc-800 space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-white">🚗 Tambah Mobil via Kode Aman</span>
+                    <span class="text-xs font-extrabold text-white inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg><span>Tambah Mobil via Kode Aman</span></span>
                     <span class="text-[10px] text-[#FF2BD6] font-bold">12 Karakter</span>
                 </div>
                 <p class="text-[11px] text-zinc-400 leading-relaxed">
-                    Buka <strong class="text-white">PangDash → Setelan → Pairing</strong>, lalu masukkan kode <span class="text-[#00E5FF] font-bold">PD-XXXX-XXXX-XXXX</span>. Data perjalanan & servis dikirim terenkripsi.
+                    Buka <strong class="text-white">PangDash &rarr; Setelan &rarr; Pairing</strong>, lalu masukkan kode <span class="text-[#00E5FF] font-bold">PD-XXXX-XXXX-XXXX</span>. Data perjalanan &amp; servis dikirim terenkripsi.
                 </p>
                 <div class="grid grid-cols-2 gap-2">
                     <input id="modal-car-name" type="text" placeholder="Nama (mis: Mobil A)" class="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-white text-xs font-bold">
@@ -153,7 +153,7 @@
 
             <div class="bg-zinc-900/80 p-4 rounded-2xl border border-zinc-800 space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-white">📋 Mobil Terhubung</span>
+                    <span class="text-xs font-extrabold text-white inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>Mobil Terhubung</span></span>
                     <span id="paired-cars-count" class="text-[10px] text-zinc-500 font-bold">0 mobil</span>
                 </div>
                 <div id="paired-cars-list" class="space-y-2"></div>
@@ -161,7 +161,7 @@
 
             <div class="bg-zinc-900/80 p-4 rounded-2xl border border-zinc-800 space-y-2.5">
                 <div class="flex items-center gap-2">
-                    <span class="text-sm">🏷️</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                     <span class="text-xs font-extrabold text-white">Label Akun (Opsional)</span>
                 </div>
                 <p class="text-[11px] text-zinc-400 leading-relaxed">
@@ -203,8 +203,14 @@
         <!-- Panel Pencarian Tanggal & Sortir (Muncul saat tombol TANGGAL ditekan) -->
         <div id="date-filter-panel" class="hidden-tab px-5 py-4 bg-[#121212] border-b border-zinc-800 space-y-3">
             <div class="flex justify-between items-center">
-                <span class="text-[11px] font-mono-tech font-bold text-[#00E5FF] uppercase tracking-wider">FILTER & SORTIR TANGGAL</span>
+                <span class="text-[11px] font-mono-tech font-bold text-[#00E5FF] uppercase tracking-wider">FILTER BULAN, TANGGAL &amp; SORTIR</span>
                 <button onclick="resetDateFilter()" class="text-[11px] font-mono-tech text-zinc-400 underline">Reset Semua</button>
+            </div>
+            <div>
+                <label class="text-[10px] text-zinc-400 block mb-1 font-mono-tech">Filter Bulan:</label>
+                <select id="filter-month-select" onchange="applyTripsFilter()" class="w-full px-3 py-2 rounded bg-black border border-zinc-700 text-white text-xs font-mono-tech">
+                    <option value="">Semua Bulan</option>
+                </select>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
@@ -221,6 +227,12 @@
                     </select>
                 </div>
             </div>
+        </div>
+
+        <!-- Bar Indikator Filter Bulan Aktif -->
+        <div id="all-trips-month-banner" class="hidden-tab px-5 py-2 bg-[#00E5FF]/10 border-b border-[#00E5FF]/25 flex items-center justify-between text-[11px] font-mono-tech">
+            <span id="all-trips-month-banner-text" class="text-[#00E5FF] font-bold">Menampilkan bulan: -</span>
+            <button onclick="resetDateFilter()" class="text-zinc-300 underline font-bold">Tampilkan Semua</button>
         </div>
 
         <!-- Daftar Perjalanan Dikelompokkan per Hari (HARI INI, KEMARIN, Tanggal) -->
@@ -249,9 +261,12 @@
                 <div id="trip-route-empty" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-8 bg-[#0b0b0b]/95">
                     <div class="w-12 h-12 rounded-2xl bg-[#00E5FF]/10 border border-[#00E5FF]/30 flex items-center justify-center text-[#00E5FF] text-xl font-black mb-3">?</div>
                     <div class="font-mono-tech text-sm font-extrabold text-zinc-200">RUTE BELUM TERSEDIA</div>
-                    <div class="font-mono-tech text-[11px] text-zinc-500 mt-1.5 leading-relaxed max-w-[280px]">
-                        Rute direkam otomatis pada perjalanan baru setelah headunit memakai PangDash versi terbaru.
+                    <div id="trip-route-empty-desc" class="font-mono-tech text-[11px] text-zinc-500 mt-1.5 leading-relaxed max-w-[290px]">
+                        Rute belum diterima HP atau belum direkam saat perjalanan berlangsung.
                     </div>
+                    <button id="btn-request-trip-route" type="button" onclick="requestActiveTripRouteNow()" class="mt-4 px-4 py-2.5 rounded-xl bg-[#00E5FF] text-black text-[11px] font-extrabold tracking-wider shadow-[0_4px_16px_rgba(0,229,255,0.22)]">
+                        ↻ MINTA ULANG RUTE DARI HEADUNIT
+                    </button>
                 </div>
             </div>
 
@@ -297,8 +312,9 @@
                 <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 <span id="header-gmail-text" class="text-[11px] font-bold text-zinc-400 truncate max-w-[200px]">Pairing Mobil Terenkripsi</span>
             </div>
-            <button onclick="openAccountModal()" class="text-[10px] font-extrabold text-[#FF2BD6] bg-[#FF2BD6]/10 border border-[#FF2BD6]/30 px-2.5 py-1 rounded-lg">
-                👤 Akun & +Mobil
+            <button onclick="openAccountModal()" class="text-[10px] font-extrabold text-[#FF2BD6] bg-[#FF2BD6]/10 border border-[#FF2BD6]/30 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Akun &amp; +Mobil</span>
             </button>
         </div>
 
@@ -340,7 +356,7 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
-                    <div onclick="openAllTripsModal()" class="bg-zinc-900/70 p-4 rounded-2xl border border-zinc-800/80 cursor-pointer active:scale-[0.98] transition">
+                    <div onclick="openAllTripsModal(selectedRekapMonthKey)" class="bg-zinc-900/70 p-4 rounded-2xl border border-zinc-800/80 cursor-pointer active:scale-[0.98] transition">
                         <div class="text-[10px] tracking-widest text-zinc-500 font-extrabold mb-1">PERJALANAN</div>
                         <div class="text-2xl font-black text-white" id="hp-rekap-trips">0</div>
                         <div class="text-[9px] tracking-wider text-[#00E5FF] font-extrabold mt-1">LIHAT RUTE &rsaquo;</div>
@@ -376,7 +392,7 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div class="bg-zinc-900/70 p-3.5 rounded-2xl border border-amber-500/25">
-                        <div class="text-[9px] tracking-widest text-zinc-500 font-extrabold">BIAYA BBM BULAN INI</div>
+                        <div id="hp-fuel-month-label" class="text-[9px] tracking-widest text-zinc-500 font-extrabold">BIAYA BBM BULAN INI</div>
                         <div id="hp-fuel-cost-month" class="font-mono-tech text-lg font-black text-amber-300 mt-1">Rp 0</div>
                         <div id="hp-fuel-liters-month" class="font-mono-tech text-[10px] text-zinc-400 mt-0.5">0,0 L terpakai</div>
                     </div>
@@ -411,8 +427,8 @@
                         <div class="text-xs font-bold text-white mt-0.5" id="hp-parking-loc">Menunggu titik koordinat parkir dari Headunit</div>
                     </div>
                     <div class="flex gap-1.5">
-                        <button onclick="toggleParkingMapTheme()" id="btn-park-theme" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[10px] font-bold text-zinc-300">🌙</button>
-                        <button onclick="centerParkingMap()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[10px] font-bold text-zinc-300">🎯 Pusatkan</button>
+                        <button onclick="toggleParkingMapTheme()" id="btn-park-theme" aria-label="Ganti tema peta" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[10px] font-bold text-zinc-300 inline-flex items-center justify-center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+                        <button onclick="centerParkingMap()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[10px] font-bold text-zinc-300 inline-flex items-center gap-1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg><span>Pusatkan</span></button>
                     </div>
                 </div>
 
@@ -425,8 +441,10 @@
                     <div class="text-[11px] text-zinc-400 font-medium truncate pr-2" id="hp-parking-time">
                         Tersinkron otomatis saat mesin dimatikan / parkir
                     </div>
-                    <button onclick="openLastParkingInMaps()" class="px-3.5 py-2 rounded-xl bg-[#00E5FF] text-black text-[11px] font-extrabold whitespace-nowrap shadow">
-                        🗺️ Buka Rute Maps ↗
+                    <button onclick="openLastParkingInMaps()" class="px-3.5 py-2 rounded-xl bg-[#00E5FF] text-black text-[11px] font-extrabold whitespace-nowrap shadow inline-flex items-center gap-1.5">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                        <span>Buka Rute Maps</span>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
                     </button>
                 </div>
             </div>
@@ -590,7 +608,7 @@
                     <!-- Kartu Saran Perawatan -->
                     <div class="bg-[#1c1c1e] border border-zinc-800/90 rounded-3xl p-5">
                         <div class="flex items-center gap-2 text-xs font-extrabold text-[#38bdf8] tracking-wider uppercase mb-2">
-                            <span>💡</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
                             <span>SARAN PERAWATAN</span>
                         </div>
                         <p id="srv-detail-advice" class="text-xs text-zinc-300 leading-relaxed"></p>
@@ -611,7 +629,7 @@
 
                         <div>
                             <div class="flex justify-between items-baseline mb-2">
-                                <span class="text-xs text-zinc-400">📅 Terbaik Hingga <strong id="srv-view-best-date" class="text-white text-sm font-extrabold">23 Jun 2027 &bull; 224hr</strong></span>
+                                <span class="text-xs text-zinc-400 inline-flex items-center gap-1.5"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Terbaik Hingga <strong id="srv-view-best-date" class="text-white text-sm font-extrabold">23 Jun 2027 &bull; 224hr</strong></span></span>
                                 <span id="srv-view-time-pct" class="text-xs text-zinc-400 font-bold">31%</span>
                             </div>
                             <div class="w-full h-2 bg-[#2c2c2e] rounded-full overflow-hidden">
@@ -669,7 +687,7 @@
                             </div>
 
                             <div class="flex justify-between items-baseline">
-                                <span class="text-xs text-zinc-400">📅 Terbaik Hingga <strong id="srv-edit-best-date-label" onclick="document.getElementById('srv-hidden-date-picker').showPicker ? document.getElementById('srv-hidden-date-picker').showPicker() : null" class="text-[#38bdf8] text-sm font-extrabold underline cursor-pointer">23 Jun 2027 &bull; 224hr</strong></span>
+                                <span class="text-xs text-zinc-400 inline-flex items-center gap-1.5"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Terbaik Hingga <strong id="srv-edit-best-date-label" onclick="document.getElementById('srv-hidden-date-picker').showPicker ? document.getElementById('srv-hidden-date-picker').showPicker() : null" class="text-[#38bdf8] text-sm font-extrabold underline cursor-pointer">23 Jun 2027 &bull; 224hr</strong></span></span>
                                 <input id="srv-hidden-date-picker" type="date" onchange="onPickTargetDate(this.value)" class="absolute opacity-0 pointer-events-none w-px h-px">
                                 <span id="srv-edit-time-pct-label" class="text-xs text-zinc-400 font-bold">31%</span>
                             </div>
@@ -695,7 +713,7 @@
                     <!-- Kartu Catatan -->
                     <div class="bg-[#1c1c1e] border border-zinc-800/90 rounded-3xl p-5 space-y-3">
                         <div class="flex items-center gap-2 text-sm font-extrabold text-white">
-                            <span>📄</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                             <span>Catatan</span>
                         </div>
                         <textarea id="srv-detail-note" rows="3" oninput="saveCurrentServiceNote(this.value)" placeholder="Tambah catatan tentang komponen ini..." class="w-full p-3.5 rounded-2xl bg-black border border-zinc-800 text-white text-xs resize-none focus:outline-none focus:border-sky-500"></textarea>
@@ -718,7 +736,7 @@
                 <div class="bg-[#1c1c1e] w-full max-w-sm rounded-3xl p-6 border border-zinc-700 space-y-4">
                     <div class="flex justify-between items-center">
                         <h3 class="text-base font-extrabold text-white">Tambah Komponen Servis</h3>
-                        <button onclick="closeAddServiceCompModal()" class="text-zinc-400 font-bold">✕</button>
+                        <button onclick="closeAddServiceCompModal()" aria-label="Tutup" class="w-7 h-7 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center justify-center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                     </div>
                     <div>
                         <label class="text-[11px] text-zinc-400 block mb-1">Nama Komponen:</label>
@@ -807,7 +825,7 @@
                             <h3 class="text-xl font-black text-white mt-0.5">PangLink <span id="update-version-text" class="text-[#FF2BD6]">v1.2</span></h3>
                         </div>
                     </div>
-                    <button onclick="closeOtaModal()" class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 font-bold text-xs">✕</button>
+                    <button onclick="closeOtaModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center justify-center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                 </div>
                 <div class="space-y-1.5">
                     <div class="text-[10px] font-extrabold text-zinc-400 tracking-wider">RINCIAN PEMBARUAN:</div>
@@ -867,6 +885,7 @@
 
         let currentStatPeriod = 'WEEKLY'; // 'WEEKLY' | 'MONTHLY'
         let currentCatFilter = 'ALL';     // 'ALL' | 'KERJA' | 'PRIBADI'
+        let selectedRekapMonthKey = '';   // 'YYYY-MM' aktif di Tab Garasi
 
         function deepCopy(obj) {
             return JSON.parse(JSON.stringify(obj));
@@ -1179,7 +1198,61 @@
                 fuelEl.innerText = fParts.length ? fParts.join(' • ') : 'Belum ada data OBD-II';
             }
             document.getElementById('trip-route-overlay').classList.remove('hidden-tab');
+            const reqDesc = document.getElementById('trip-route-empty-desc');
+            if (reqDesc) reqDesc.innerText = 'Rute belum diterima HP. Ketuk tombol di bawah saat headunit menyala & online untuk meminta ulang.';
+            const reqBtn = document.getElementById('btn-request-trip-route');
+            if (reqBtn) {
+                reqBtn.disabled = false;
+                reqBtn.innerText = '↻ MINTA ULANG RUTE DARI HEADUNIT';
+            }
             setTimeout(function() { renderTripRouteMap(trip); }, 90);
+        }
+
+        let lastManualRouteReqAt = 0;
+        async function requestActiveTripRouteNow() {
+            const car = vehiclesMap[activeCarCode];
+            const trip = activeRouteTrip;
+            if (!car || !trip || !trip.tripId) return;
+            if (!navigator.onLine) {
+                showToast('HP sedang offline. Hubungkan internet terlebih dahulu.');
+                return;
+            }
+            if (!car.pairingSecret || typeof PDTransport === 'undefined' || !PDTransport.ready()) {
+                showToast('Pairing headunit belum siap.');
+                return;
+            }
+            const now = Date.now();
+            if (now - lastManualRouteReqAt < 10000) {
+                showToast('Permintaan baru saja dikirim, tunggu beberapa detik...');
+                return;
+            }
+            lastManualRouteReqAt = now;
+            const reqBtn = document.getElementById('btn-request-trip-route');
+            const reqDesc = document.getElementById('trip-route-empty-desc');
+            if (reqBtn) {
+                reqBtn.disabled = true;
+                reqBtn.innerText = 'MENGIRIM PERMINTAAN...';
+            }
+            try {
+                const session = await getSessionForCar(car);
+                if (!session) throw new Error('Sesi tidak tersedia');
+                const sealed = await PDSync.seal(session, 'service', { kind: 'route_request', tripIds: [trip.tripId] });
+                if (sealed.length > PDTransport.maxPayloadBytes()) throw new Error('Payload terlalu besar');
+                await postSyncMessage(session.serviceTopic, sealed);
+                if (reqDesc) reqDesc.innerText = 'Permintaan terkirim ke headunit. Pastikan headunit menyala & online; rute akan muncul otomatis jika masih tersimpan di headunit.';
+                showToast('Permintaan rute dikirim ke Headunit');
+                setTimeout(function() { if (typeof pullCloudData === 'function') pullCloudData(false); }, 3500);
+                setTimeout(function() { if (typeof pullCloudData === 'function') pullCloudData(false); }, 9000);
+            } catch (err) {
+                showToast('Gagal mengirim permintaan rute: ' + (err && err.message ? err.message : 'coba lagi'));
+            } finally {
+                setTimeout(function() {
+                    if (reqBtn) {
+                        reqBtn.disabled = false;
+                        reqBtn.innerText = '↻ MINTA ULANG RUTE DARI HEADUNIT';
+                    }
+                }, 4000);
+            }
         }
 
         function renderTripRouteMap(trip) {
@@ -1253,7 +1326,7 @@
             const lat = (car && car.lastLat) ? Number(car.lastLat) : DEFAULT_LAT;
             const lng = (car && car.lastLng) ? Number(car.lastLng) : DEFAULT_LNG;
             updateParkingMapMarker(lat, lng);
-            showToast('🎯 Peta dipusatkan ke titik parkir mobil');
+            showToast('Peta dipusatkan ke titik parkir mobil');
         }
 
         function toggleParkingMapTheme() {
@@ -1262,10 +1335,10 @@
             const btn = document.getElementById('btn-park-theme');
             if (isParkingMapDark) {
                 el.classList.add('parking-map-dark');
-                btn.innerText = '🌙';
+                btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
             } else {
                 el.classList.remove('parking-map-dark');
-                btn.innerText = '☀️';
+                btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
             }
         }
 
@@ -1326,20 +1399,38 @@
             return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
         }
 
-        // Render Bulan Rekap Bulanan secara dinamis (4 bulan terakhir berurutan)
+        function formatMonthKeyLabel(monthKey) {
+            const monthsShort = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+            const parts = String(monthKey || '').split('-');
+            const y = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10) - 1;
+            if (!isFinite(y) || !isFinite(m) || m < 0 || m > 11) return String(monthKey || '');
+            return `${monthsShort[m]} ${y}`;
+        }
+
+        function selectRekapMonth(monthKey) {
+            if (!monthKey || !/^\d{4}-\d{2}$/.test(String(monthKey))) return;
+            selectedRekapMonthKey = String(monthKey);
+            renderRekapMonthPills();
+            renderActiveVehicleUI();
+        }
+
+        // Render Bulan Rekap Bulanan secara dinamis (4 bulan terakhir berurutan, dapat diklik)
         function renderRekapMonthPills() {
             const container = document.getElementById('rekap-month-pills');
             if (!container) return;
-            const monthsShort = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
             const now = new Date();
+            if (!selectedRekapMonthKey) selectedRekapMonthKey = currentMonthKey(now);
             let html = '';
             for (let i = 0; i < 4; i++) {
                 const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-                const label = `${monthsShort[d.getMonth()]} ${d.getFullYear()}`;
-                const cls = i === 0
-                    ? 'px-4 py-2 bg-[#00E5FF] text-black rounded-xl shadow-sm whitespace-nowrap'
-                    : 'px-4 py-2 bg-zinc-900 text-zinc-400 border border-zinc-800 rounded-xl whitespace-nowrap';
-                html += `<button class="${cls}">${label}</button>`;
+                const key = currentMonthKey(d);
+                const label = formatMonthKeyLabel(key);
+                const isActive = key === selectedRekapMonthKey;
+                const cls = isActive
+                    ? 'px-4 py-2 bg-[#00E5FF] text-black rounded-xl shadow-sm whitespace-nowrap cursor-pointer transition'
+                    : 'px-4 py-2 bg-zinc-900 text-zinc-400 border border-zinc-800 rounded-xl whitespace-nowrap cursor-pointer hover:text-white transition';
+                html += `<button type="button" data-month-key="${key}" onclick="selectRekapMonth('${key}')" class="${cls}">${label}</button>`;
             }
             container.innerHTML = html;
         }
@@ -1532,11 +1623,35 @@
         }
 
         // =========================================================================
-        // 5. HALAMAN PENUH "PERJALANAN" (LIHAT SEMUA + FILTER & SORTIR TANGGAL)
+        // 5. HALAMAN PENUH "PERJALANAN" (LIHAT SEMUA + FILTER BULAN, TANGGAL & SORTIR)
         // =========================================================================
-        function openAllTripsModal() {
+        function populateMonthFilterOptions(car, selectedKey) {
+            const sel = document.getElementById('filter-month-select');
+            if (!sel) return;
+            const keySet = new Set();
+            const now = new Date();
+            for (let i = 0; i < 4; i++) {
+                keySet.add(currentMonthKey(new Date(now.getFullYear(), now.getMonth() - i, 1)));
+            }
+            for (const t of ((car && car.tripHistory) || [])) {
+                const mk = String(t && t.dateIso || '').slice(0, 7);
+                if (/^\d{4}-\d{2}$/.test(mk)) keySet.add(mk);
+            }
+            if (selectedKey && /^\d{4}-\d{2}$/.test(selectedKey)) keySet.add(selectedKey);
+            const sortedKeys = Array.from(keySet).sort().reverse();
+            sel.innerHTML = '<option value="">Semua Bulan</option>' + sortedKeys.map(k =>
+                `<option value="${escapeHtml(k)}">${escapeHtml(formatMonthKeyLabel(k))}</option>`
+            ).join('');
+            sel.value = selectedKey || '';
+        }
+
+        function openAllTripsModal(preselectMonthKey) {
             const car = vehiclesMap[activeCarCode];
             document.getElementById('all-trips-car-subtitle').innerText = car ? `${car.vehicleName} (${car.pairingCode})` : 'PANGLINK';
+            const mk = (typeof preselectMonthKey === 'string' && /^\d{4}-\d{2}$/.test(preselectMonthKey)) ? preselectMonthKey : '';
+            populateMonthFilterOptions(car, mk);
+            const dateInput = document.getElementById('filter-date-input');
+            if (dateInput && mk) dateInput.value = '';
             document.getElementById('all-trips-overlay').classList.remove('hidden-tab');
             applyTripsFilter();
         }
@@ -1551,6 +1666,8 @@
         }
 
         function resetDateFilter() {
+            const monthSel = document.getElementById('filter-month-select');
+            if (monthSel) monthSel.value = '';
             document.getElementById('filter-date-input').value = '';
             document.getElementById('filter-sort-select').value = 'NEWEST';
             applyTripsFilter();
@@ -1561,12 +1678,28 @@
             const container = document.getElementById('all-trips-list-container');
             if (!car || !container) return;
 
+            const monthSel = document.getElementById('filter-month-select');
+            const monthQuery = monthSel ? monthSel.value : '';
             const dateQuery = document.getElementById('filter-date-input').value; // YYYY-MM-DD
             const sortBy = document.getElementById('filter-sort-select').value;
+
+            const banner = document.getElementById('all-trips-month-banner');
+            const bannerTxt = document.getElementById('all-trips-month-banner-text');
+            if (banner && bannerTxt) {
+                if (monthQuery && !dateQuery) {
+                    bannerTxt.innerText = 'Filter bulan: ' + formatMonthKeyLabel(monthQuery);
+                    banner.classList.remove('hidden-tab');
+                } else {
+                    banner.classList.add('hidden-tab');
+                }
+            }
 
             let list = [...(car.tripHistory || [])];
             if (currentCatFilter !== 'ALL') {
                 list = list.filter(t => (t.category || 'PRIBADI').toUpperCase() === currentCatFilter);
+            }
+            if (monthQuery && !dateQuery) {
+                list = list.filter(t => (t.dateIso || '').slice(0, 7) === monthQuery);
             }
             if (dateQuery) {
                 list = list.filter(t => t.dateIso === dateQuery);
@@ -1674,16 +1807,17 @@
         // 6. RENDER UTAMA UI APLIKASI HP
         // =========================================================================
         function renderHeaderAndSelector() {
-            document.getElementById('header-gmail-text').innerText = userGmail ? ('🏷️ ' + userGmail) : 'Pairing Mobil Terenkripsi';
+            document.getElementById('header-gmail-text').innerText = userGmail ? userGmail : 'Pairing Mobil Terenkripsi';
             const bar = document.getElementById('vehicle-selector-bar');
             const codes = Object.keys(vehiclesMap);
+            const carSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>';
             bar.innerHTML = codes.map(code => {
                 const car = vehiclesMap[code];
                 const isActive = (code === activeCarCode);
                 const cls = isActive
-                    ? 'px-3.5 py-1.5 bg-[#00E5FF] text-black rounded-xl whitespace-nowrap shadow'
-                    : 'px-3.5 py-1.5 bg-zinc-900 text-zinc-400 border border-zinc-800 rounded-xl whitespace-nowrap';
-                return `<button data-car-id="${escapeHtml(code)}" onclick="selectVehicle(this.dataset.carId)" class="${cls}">🚗 ${escapeHtml(car.vehicleName)} <span class="opacity-70 text-[10px]">(${escapeHtml(car.pairingCode || code)})</span></button>`;
+                    ? 'px-3.5 py-1.5 bg-[#00E5FF] text-black rounded-xl whitespace-nowrap shadow inline-flex items-center gap-1.5'
+                    : 'px-3.5 py-1.5 bg-zinc-900 text-zinc-400 border border-zinc-800 rounded-xl whitespace-nowrap inline-flex items-center gap-1.5';
+                return `<button data-car-id="${escapeHtml(code)}" onclick="selectVehicle(this.dataset.carId)" class="${cls}">${carSvg}<span>${escapeHtml(car.vehicleName)}</span> <span class="opacity-70 text-[10px]">(${escapeHtml(car.pairingCode || code)})</span></button>`;
             }).join('') + `<button onclick="openAccountModal()" class="px-3 py-1.5 bg-zinc-900/60 text-[#00E5FF] border border-[#00E5FF]/30 rounded-xl whitespace-nowrap">+ Mobil Baru</button>`;
             renderPairedCarsList();
         }
@@ -1717,54 +1851,71 @@
 
             const filteredTrips = getFilteredTrips(car);
 
-            // Hitung metrik berdasarkan filter kategori atau total dari Headunit
+            // Hitung metrik Tab Garasi berdasarkan bulan yang dipilih di pil (DES / NOV / OKT / SEP)
+            const curMonth = currentMonthKey();
+            if (!selectedRekapMonthKey) selectedRekapMonthKey = curMonth;
+            const rekapMonthKey = selectedRekapMonthKey;
+            const liveAggMonthKey = car.monthKey || curMonth;
+            const rekapMonthTrips = filteredTrips.filter(t => (t.dateIso || '').slice(0, 7) === rekapMonthKey);
+            const useLiveRekapAgg = (currentCatFilter === 'ALL') && (liveAggMonthKey === rekapMonthKey);
+
+            let rekapKm = rekapMonthTrips.reduce((s, t) => s + Number(t.distanceKm || 0), 0);
+            let rekapTrips = rekapMonthTrips.length;
+            let rekapDurSec = rekapMonthTrips.reduce((s, t) => s + (Number(t.durationMinutes || 0) * 60), 0);
+            let rekapDays = new Set(rekapMonthTrips.map(t => t.dateIso).filter(Boolean)).size;
+            let rekapMaxDist = rekapMonthTrips.length ? Math.max(...rekapMonthTrips.map(t => Number(t.distanceKm || 0))) : 0;
+            let fuelLitersMonth = rekapMonthTrips.reduce((s, t) => s + Number(t.fuelUsedL || 0), 0);
+            let fuelCostMonth = Math.round(rekapMonthTrips.reduce((s, t) => s + Number(t.fuelCostRp || 0), 0));
+
+            if (useLiveRekapAgg) {
+                rekapKm = Math.max(rekapKm, parseFloat(car.totalMonthlyKm || 0));
+                rekapTrips = Math.max(rekapTrips, parseInt(car.tripsCount || 0));
+                rekapDurSec = Math.max(rekapDurSec, parseInt(car.totalDurationSec || 0));
+                rekapDays = Math.max(rekapDays, parseInt(car.activeDaysCount || 0));
+                rekapMaxDist = Math.max(rekapMaxDist, parseFloat(car.longestTripKm || 0));
+                fuelLitersMonth = Math.max(fuelLitersMonth, Number(car.totalMonthlyFuelLiters || 0));
+                fuelCostMonth = Math.max(fuelCostMonth, Math.round(Number(car.totalMonthlyFuelCostRp || 0)));
+            }
+
+            // Hitung metrik Tab Statistik (bulan berjalan / filter kategori)
             let kmVal = parseFloat(car.totalMonthlyKm || 0);
             let tripsCnt = parseInt(car.tripsCount || 0);
             let durSec = parseInt(car.totalDurationSec || 0);
-            let maxDist = parseFloat(car.longestTripKm || 0);
             let avgSpeedVal = Number(car.avgSpeedKmh || 0);
             let avgSpeedCap = Number(car.maxSpeedKmh || 0);
             if (!isFinite(avgSpeedVal) || avgSpeedVal < 0) avgSpeedVal = 0;
             if (!isFinite(avgSpeedCap) || avgSpeedCap < 0) avgSpeedCap = 0;
-            const monthPrefix = currentMonthKey();
-            const monthTripsForStats = filteredTrips.filter(t => (t.dateIso || '').slice(0, 7) === monthPrefix);
+            const monthTripsForStats = filteredTrips.filter(t => (t.dateIso || '').slice(0, 7) === curMonth);
             if (monthTripsForStats.length) {
                 avgSpeedCap = Math.max(avgSpeedCap, ...monthTripsForStats.map(t => Number(t.maxSpeedKmh) || 0));
             }
-
-            if (filteredTrips.length > 0 && currentCatFilter !== 'ALL') {
-                const monthTrips = monthTripsForStats;
-                kmVal = monthTrips.reduce((s, t) => s + Number(t.distanceKm || 0), 0);
-                tripsCnt = monthTrips.length;
-                durSec = monthTrips.reduce((s, t) => s + (Number(t.durationMinutes || 0) * 60), 0);
-                maxDist = Math.max(0, ...monthTrips.map(t => Number(t.distanceKm || 0)));
-                if (durSec > 0) avgSpeedVal = kmVal / (durSec / 3600);
+            if ((filteredTrips.length > 0 && currentCatFilter !== 'ALL') || liveAggMonthKey !== curMonth) {
+                kmVal = monthTripsForStats.reduce((s, t) => s + Number(t.distanceKm || 0), 0);
+                tripsCnt = monthTripsForStats.length;
+                durSec = monthTripsForStats.reduce((s, t) => s + (Number(t.durationMinutes || 0) * 60), 0);
+                avgSpeedVal = durSec > 0 ? (kmVal / (durSec / 3600)) : 0;
             }
             if (avgSpeedCap > 0) avgSpeedVal = Math.min(avgSpeedVal, avgSpeedCap);
             avgSpeedVal = isFinite(avgSpeedVal) ? Math.max(0, Math.round(avgSpeedVal)) : 0;
 
-            // Tab Garasi (Rekap Bulanan)
-            document.getElementById('hp-rekap-dist').innerHTML = `${kmVal.toFixed(1).replace('.', ',')} <span class="text-3xl font-bold text-[#00E5FF]">KM</span>`;
-            document.getElementById('hp-rekap-trips').innerText = tripsCnt;
-            document.getElementById('hp-rekap-time').innerText = formatDuration(durSec);
-            document.getElementById('hp-rekap-days').innerText = car.activeDaysCount || (new Set(filteredTrips.map(t => t.dateIso)).size) || 0;
-            document.getElementById('hp-rekap-maxdist').innerText = formatKmDisplay(maxDist) + ' km';
+            // Tab Garasi (Rekap Bulanan sesuai bulan yang dipilih)
+            document.getElementById('hp-rekap-dist').innerHTML = `${rekapKm.toFixed(1).replace('.', ',')} <span class="text-3xl font-bold text-[#00E5FF]">KM</span>`;
+            document.getElementById('hp-rekap-trips').innerText = rekapTrips;
+            document.getElementById('hp-rekap-time').innerText = formatDuration(rekapDurSec);
+            document.getElementById('hp-rekap-days').innerText = rekapDays;
+            document.getElementById('hp-rekap-maxdist').innerText = formatKmDisplay(rekapMaxDist) + ' km';
 
-            // Kartu OBD-II & BBM Bulanan
-            let fuelLitersMonth = Number(car.totalMonthlyFuelLiters || 0);
-            let fuelCostMonth = Math.round(Number(car.totalMonthlyFuelCostRp || 0));
-            if (currentCatFilter !== 'ALL' && monthTripsForStats.length > 0) {
-                fuelLitersMonth = monthTripsForStats.reduce((s, t) => s + Number(t.fuelUsedL || 0), 0);
-                fuelCostMonth = Math.round(monthTripsForStats.reduce((s, t) => s + Number(t.fuelCostRp || 0), 0));
-            }
+            // Kartu OBD-II & BBM Bulanan (mengikuti bulan yang dipilih)
+            const fuelMonthLbl = document.getElementById('hp-fuel-month-label');
+            if (fuelMonthLbl) fuelMonthLbl.innerText = 'BIAYA BBM (' + formatMonthKeyLabel(rekapMonthKey) + ')';
             const fuelCostEl = document.getElementById('hp-fuel-cost-month');
             const fuelLitersEl = document.getElementById('hp-fuel-liters-month');
             const fuelAvgEl = document.getElementById('hp-fuel-avg-month');
             const fuelRpkmEl = document.getElementById('hp-fuel-rpkm-month');
             if (fuelCostEl) fuelCostEl.innerText = 'Rp ' + fuelCostMonth.toLocaleString('id-ID');
             if (fuelLitersEl) fuelLitersEl.innerText = fuelLitersMonth.toFixed(1).replace('.', ',') + ' L terpakai';
-            const effKmL = (fuelLitersMonth >= 0.05 && kmVal >= 0.1) ? Math.min(99.9, kmVal / fuelLitersMonth) : 0;
-            const rpPerKm = (fuelCostMonth > 0 && kmVal >= 0.1) ? Math.round(fuelCostMonth / kmVal) : 0;
+            const effKmL = (fuelLitersMonth >= 0.05 && rekapKm >= 0.1) ? Math.min(99.9, rekapKm / fuelLitersMonth) : 0;
+            const rpPerKm = (fuelCostMonth > 0 && rekapKm >= 0.1) ? Math.round(fuelCostMonth / rekapKm) : 0;
             if (fuelAvgEl) fuelAvgEl.innerText = effKmL > 0 ? (effKmL.toFixed(1).replace('.', ',') + ' km/L') : '-- km/L';
             if (fuelRpkmEl) fuelRpkmEl.innerText = 'Rp ' + rpPerKm.toLocaleString('id-ID') + ' / km';
 
@@ -2100,7 +2251,17 @@
             }
             saveVehiclesToStorage();
             acknowledgeRoute(session, payload.tripId, route);
-            if (car.carId === activeCarCode) renderActiveVehicleUI();
+            if (car.carId === activeCarCode) {
+                renderActiveVehicleUI();
+                if (typeof activeRouteTrip !== 'undefined' && activeRouteTrip && activeRouteTrip.tripId === payload.tripId && typeof renderTripRouteMap === 'function') {
+                    activeRouteTrip = trip;
+                    renderTripRouteMap(trip);
+                }
+                if (typeof applyTripsFilter === 'function') {
+                    const allOverlay = typeof document !== 'undefined' ? document.getElementById('all-trips-overlay') : null;
+                    if (allOverlay && !allOverlay.classList.contains('hidden-tab')) applyTripsFilter();
+                }
+            }
         }
 
         async function handleSecureMessage(car, purpose, message) {
@@ -2507,14 +2668,197 @@
             }
         }
 
+        function computeMonthSummaryForCar(car, monthKey, catFilter) {
+            const curMonth = currentMonthKey();
+            const mk = monthKey || curMonth;
+            const allTrips = Array.isArray(car && car.tripHistory) ? car.tripHistory : [];
+            const catTrips = (!catFilter || catFilter === 'ALL')
+                ? allTrips
+                : allTrips.filter(t => (t.category || 'PRIBADI').toUpperCase() === catFilter);
+            const monthTrips = catTrips.filter(t => (t.dateIso || '').slice(0, 7) === mk);
+            const liveAggMonthKey = (car && car.monthKey) || curMonth;
+            const useLive = (!catFilter || catFilter === 'ALL') && (liveAggMonthKey === mk);
+
+            let km = monthTrips.reduce((s, t) => s + Number(t.distanceKm || 0), 0);
+            let trips = monthTrips.length;
+            let durSec = monthTrips.reduce((s, t) => s + (Number(t.durationMinutes || 0) * 60), 0);
+            let days = new Set(monthTrips.map(t => t.dateIso).filter(Boolean)).size;
+            let maxDist = monthTrips.length ? Math.max(...monthTrips.map(t => Number(t.distanceKm || 0))) : 0;
+            let fuelL = monthTrips.reduce((s, t) => s + Number(t.fuelUsedL || 0), 0);
+            let fuelRp = Math.round(monthTrips.reduce((s, t) => s + Number(t.fuelCostRp || 0), 0));
+
+            if (useLive && car) {
+                km = Math.max(km, parseFloat(car.totalMonthlyKm || 0));
+                trips = Math.max(trips, parseInt(car.tripsCount || 0));
+                durSec = Math.max(durSec, parseInt(car.totalDurationSec || 0));
+                days = Math.max(days, parseInt(car.activeDaysCount || 0));
+                maxDist = Math.max(maxDist, parseFloat(car.longestTripKm || 0));
+                fuelL = Math.max(fuelL, Number(car.totalMonthlyFuelLiters || 0));
+                fuelRp = Math.max(fuelRp, Math.round(Number(car.totalMonthlyFuelCostRp || 0)));
+            }
+            const effKmL = (fuelL >= 0.05 && km >= 0.1) ? Math.min(99.9, km / fuelL) : 0;
+            return { monthKey: mk, km, trips, durSec, days, maxDist, fuelL, fuelRp, effKmL, monthTrips };
+        }
+
+        function buildRekapShareText(car, monthKey) {
+            const sum = computeMonthSummaryForCar(car, monthKey, currentCatFilter);
+            const monthLbl = formatMonthKeyLabel(sum.monthKey);
+            const odo = parseInt(car.odometerKm || 0);
+            const lines = [
+                'REKAP PERJALANAN PANGLINK',
+                'Mobil: ' + (car.vehicleName || 'PANGLINK') + ' (' + (car.pairingCode || car.carId || '-') + ')',
+                'Periode: ' + monthLbl + (currentCatFilter !== 'ALL' ? ' [' + currentCatFilter + ']' : ''),
+                '--------------------------------',
+                'Total Jarak  : ' + sum.km.toFixed(1).replace('.', ',') + ' km',
+                'Perjalanan   : ' + sum.trips + ' sesi',
+                'Waktu Jalan  : ' + formatDuration(sum.durSec),
+                'Hari Aktif   : ' + sum.days + ' hari',
+                'Terjauh      : ' + formatKmDisplay(sum.maxDist) + ' km',
+                'Odometer     : ' + odo.toLocaleString('id-ID') + ' km'
+            ];
+            if (sum.fuelL > 0 || sum.fuelRp > 0) {
+                const effTxt = sum.effKmL > 0 ? ' (' + sum.effKmL.toFixed(1).replace('.', ',') + ' km/L)' : '';
+                lines.push('BBM (OBD-II) : ' + sum.fuelL.toFixed(1).replace('.', ',') + ' L | Rp ' + sum.fuelRp.toLocaleString('id-ID') + effTxt);
+            }
+            return lines.join('\n');
+        }
+
         function shareRekap() {
             const car = vehiclesMap[activeCarCode];
-            showToast('Menyiapkan kartu rekap ' + (car ? car.vehicleName : 'PANGLINK') + '...');
+            if (!car) {
+                showToast('Belum ada kendaraan aktif untuk dibagikan');
+                return;
+            }
+            const mk = selectedRekapMonthKey || currentMonthKey();
+            const title = 'Rekap PangLink ' + (car.vehicleName || '') + ' - ' + formatMonthKeyLabel(mk);
+            const text = buildRekapShareText(car, mk);
+            if (window.AndroidBridge && window.AndroidBridge.shareText) {
+                window.AndroidBridge.shareText(title, text);
+            } else if (navigator.share) {
+                navigator.share({ title: title, text: text }).catch(function() {});
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function() {
+                    showToast('Rekap disalin ke clipboard');
+                }).catch(function() {
+                    showToast('Rekap siap dibagikan');
+                });
+            } else {
+                showToast('Rekap siap dibagikan di aplikasi Android');
+            }
+        }
+
+        function csvSafeCell(val) {
+            let s = String(val === undefined || val === null ? '' : val);
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+            return s;
+        }
+
+        function buildTripsCsv(car) {
+            const trips = getFilteredTrips(car).slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            const header = [
+                'Tanggal', 'Mulai', 'Selesai', 'Kategori', 'Jarak (km)',
+                'Durasi (mnt)', 'Kec Rata-rata (km/j)', 'Kec Maks (km/j)',
+                'BBM (L)', 'Efisiensi (km/L)', 'Est Biaya BBM (Rp)'
+            ].join(',');
+            const rows = trips.map(t => [
+                csvSafeCell(t.dateIso || ''),
+                csvSafeCell(String(t.startTime || '').replace(':', '.')),
+                csvSafeCell(String(t.endTime || '').replace(':', '.')),
+                csvSafeCell((t.category || 'PRIBADI').toUpperCase()),
+                Number(t.distanceKm || 0).toFixed(2),
+                Math.max(1, parseInt(t.durationMinutes || 1, 10)),
+                getTripAverageSpeed(t),
+                Math.round(Number(t.maxSpeedKmh || 0)),
+                Number(t.fuelUsedL || 0) > 0 ? Number(t.fuelUsedL).toFixed(2) : '',
+                Number(t.avgKmL || 0) > 0 ? Number(t.avgKmL).toFixed(1) : '',
+                Number(t.fuelCostRp || 0) > 0 ? Math.round(Number(t.fuelCostRp)) : ''
+            ].join(','));
+            return [header].concat(rows).join('\r\n');
+        }
+
+        function buildPrintableReportHtml(car) {
+            const mk = selectedRekapMonthKey || currentMonthKey();
+            const sum = computeMonthSummaryForCar(car, mk, currentCatFilter);
+            const trips = getFilteredTrips(car).slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            const odo = parseInt(car.odometerKm || 0);
+            const rowsHtml = trips.length
+                ? trips.map(t => {
+                    const fuelStr = Number(t.fuelUsedL || 0) > 0
+                        ? (Number(t.fuelUsedL).toFixed(2) + ' L / Rp ' + Math.round(Number(t.fuelCostRp || 0)).toLocaleString('id-ID'))
+                        : '-';
+                    return '<tr>' +
+                        '<td>' + escapeHtml(t.dateIso || '-') + '</td>' +
+                        '<td>' + escapeHtml(String(t.startTime || '-').replace(':', '.') + ' - ' + String(t.endTime || '-').replace(':', '.')) + '</td>' +
+                        '<td>' + escapeHtml((t.category || 'PRIBADI').toUpperCase()) + '</td>' +
+                        '<td style="text-align:right">' + Number(t.distanceKm || 0).toFixed(1) + ' km</td>' +
+                        '<td style="text-align:right">' + Math.max(1, parseInt(t.durationMinutes || 1, 10)) + ' mnt</td>' +
+                        '<td style="text-align:right">' + Math.round(Number(t.maxSpeedKmh || 0)) + ' km/j</td>' +
+                        '<td style="text-align:right">' + escapeHtml(fuelStr) + '</td>' +
+                    '</tr>';
+                }).join('')
+                : '<tr><td colspan="7" style="text-align:center;color:#666">Belum ada riwayat perjalanan.</td></tr>';
+
+            return '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><style>' +
+                'body{font-family:sans-serif;color:#111;margin:20px;font-size:12px;}' +
+                'h1{margin:0 0 4px 0;font-size:18px;}' +
+                '.sub{color:#555;margin-bottom:14px;font-size:11px;}' +
+                '.grid{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}' +
+                '.card{border:1px solid #ddd;border-radius:8px;padding:8px 12px;min-width:110px;}' +
+                '.lbl{font-size:9px;color:#666;text-transform:uppercase;font-weight:700;}' +
+                '.val{font-size:14px;font-weight:800;margin-top:2px;}' +
+                'table{width:100%;border-collapse:collapse;margin-top:8px;font-size:11px;}' +
+                'th,td{border-bottom:1px solid #e5e5e5;padding:6px 5px;text-align:left;}' +
+                'th{background:#f4f4f5;font-weight:700;}' +
+                '</style></head><body>' +
+                '<h1>Laporan Perjalanan PangLink &mdash; ' + escapeHtml(car.vehicleName || 'Kendaraan') + '</h1>' +
+                '<div class="sub">ID: ' + escapeHtml(car.pairingCode || car.carId || '-') +
+                ' &bull; Ringkasan Bulan: ' + escapeHtml(formatMonthKeyLabel(sum.monthKey)) +
+                ' &bull; Odometer: ' + odo.toLocaleString('id-ID') + ' km</div>' +
+                '<div class="grid">' +
+                '<div class="card"><div class="lbl">Total Jarak</div><div class="val">' + sum.km.toFixed(1).replace('.', ',') + ' km</div></div>' +
+                '<div class="card"><div class="lbl">Perjalanan</div><div class="val">' + sum.trips + ' sesi</div></div>' +
+                '<div class="card"><div class="lbl">Waktu Jalan</div><div class="val">' + escapeHtml(formatDuration(sum.durSec)) + '</div></div>' +
+                '<div class="card"><div class="lbl">BBM (OBD-II)</div><div class="val">' + sum.fuelL.toFixed(1).replace('.', ',') + ' L (Rp ' + sum.fuelRp.toLocaleString('id-ID') + ')</div></div>' +
+                '</div>' +
+                '<table><thead><tr><th>Tanggal</th><th>Waktu</th><th>Kategori</th><th style="text-align:right">Jarak</th><th style="text-align:right">Durasi</th><th style="text-align:right">Maks</th><th style="text-align:right">BBM</th></tr></thead>' +
+                '<tbody>' + rowsHtml + '</tbody></table></body></html>';
         }
 
         function exportData(format) {
             const car = vehiclesMap[activeCarCode];
-            showToast('Mengekspor laporan ' + (car ? car.vehicleName : '') + ' ke ' + format);
+            if (!car) {
+                showToast('Belum ada kendaraan aktif untuk diekspor');
+                return;
+            }
+            const mk = selectedRekapMonthKey || currentMonthKey();
+            const safeCarName = String(car.vehicleName || 'PangLink').replace(/[^A-Za-z0-9_-]/g, '_');
+            if (format === 'CSV') {
+                const csv = buildTripsCsv(car);
+                const filename = 'PangLink_' + safeCarName + '_' + mk + '.csv';
+                if (window.AndroidBridge && window.AndroidBridge.saveCsvFile) {
+                    window.AndroidBridge.saveCsvFile(filename, csv);
+                } else {
+                    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    showToast('Laporan CSV diunduh');
+                }
+            } else if (format === 'PDF') {
+                const title = 'PangLink_' + safeCarName + '_' + mk;
+                const reportHtml = buildPrintableReportHtml(car);
+                if (window.AndroidBridge && window.AndroidBridge.printHtmlReport) {
+                    window.AndroidBridge.printHtmlReport(title, reportHtml);
+                } else {
+                    window.print();
+                }
+            }
         }
 
         function showToast(msg) {
@@ -3211,7 +3555,7 @@
         refreshServiceDetailUI();
         renderServiceDashboard();
         publishServiceFromPhone();
-        showToast('✅ Interval & sisa umur ' + comp.name + ' berhasil disimpan');
+        showToast('Interval & sisa umur ' + comp.name + ' berhasil disimpan');
     }
 
     let serviceNotePublishTimer = null;
@@ -3261,7 +3605,7 @@
         refreshServiceDetailUI();
         renderServiceDashboard();
         publishServiceFromPhone();
-        showToast('🔧 ' + comp.name + ' telah diservis (Umur direset ke 100%)');
+        showToast(comp.name + ' telah diservis (Umur direset ke 100%)');
     }
 
     function renderServiceHistoryList() {
@@ -3335,7 +3679,7 @@
         closeAddServiceCompModal();
         renderServiceDashboard();
         publishServiceFromPhone();
-        showToast('✅ Komponen ' + name + ' ditambahkan');
+        showToast('Komponen ' + name + ' ditambahkan');
     }
 
         // =========================================================================

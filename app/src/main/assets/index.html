@@ -276,6 +276,7 @@
                     <div class="flex justify-between gap-3"><span>Selesai</span><strong id="trip-route-end" class="text-white">--</strong></div>
                     <div class="flex justify-between gap-3"><span>Kategori</span><strong id="trip-route-category" class="text-[#FF2BD6]">--</strong></div>
                     <div class="flex justify-between gap-3"><span>Kecepatan rata-rata</span><strong id="trip-route-avg" class="text-white">--</strong></div>
+                    <div class="flex justify-between gap-3"><span>Estimasi BBM (OBD-II)</span><strong id="trip-route-fuel" class="text-amber-300">--</strong></div>
                 </div>
 
                 <button onclick="openTripRouteInMaps()" class="w-full py-3.5 rounded-2xl bg-[#00E5FF] text-black text-xs font-extrabold tracking-wider shadow-[0_4px_20px_rgba(0,229,255,0.22)]">
@@ -361,6 +362,45 @@
                 <button onclick="shareRekap()" class="w-full py-4 mt-1 bg-[#00E5FF] text-black font-extrabold rounded-2xl text-sm transition tracking-wider shadow-[0_4px_20px_rgba(0,229,255,0.25)]">
                     BAGIKAN REKAP
                 </button>
+            </div>
+
+            <!-- KARTU BBM BULANAN & KESEHATAN ECU (SINKRON OBD-II DARI HEADUNIT) -->
+            <div class="mt-5 card-dark p-5 rounded-3xl border border-zinc-800 shadow-lg space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[10px] tracking-widest text-amber-400 font-extrabold uppercase">OBD-II &amp; ESTIMASI BBM</div>
+                        <div class="text-xs font-bold text-zinc-400 mt-0.5">Rekap bensin bulan ini &amp; kesehatan ECU</div>
+                    </div>
+                    <span id="hp-obd-status-badge" class="shrink-0 px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-[10px] font-mono-tech font-extrabold text-zinc-400">MENUNGGU OBD</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-zinc-900/70 p-3.5 rounded-2xl border border-amber-500/25">
+                        <div class="text-[9px] tracking-widest text-zinc-500 font-extrabold">BIAYA BBM BULAN INI</div>
+                        <div id="hp-fuel-cost-month" class="font-mono-tech text-lg font-black text-amber-300 mt-1">Rp 0</div>
+                        <div id="hp-fuel-liters-month" class="font-mono-tech text-[10px] text-zinc-400 mt-0.5">0,0 L terpakai</div>
+                    </div>
+                    <div class="bg-zinc-900/70 p-3.5 rounded-2xl border border-[#00E5FF]/25">
+                        <div class="text-[9px] tracking-widest text-zinc-500 font-extrabold">RATA-RATA EFISIENSI</div>
+                        <div id="hp-fuel-avg-month" class="font-mono-tech text-lg font-black text-[#00E5FF] mt-1">-- km/L</div>
+                        <div id="hp-fuel-rpkm-month" class="font-mono-tech text-[10px] text-zinc-400 mt-0.5">Rp 0 / km</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-zinc-900/70 p-2.5 rounded-xl border border-zinc-800 text-center">
+                        <div class="text-[9px] tracking-wider text-zinc-500 font-extrabold">RADIATOR</div>
+                        <div id="hp-obd-coolant" class="font-mono-tech text-sm font-black text-white mt-0.5">--°C</div>
+                    </div>
+                    <div class="bg-zinc-900/70 p-2.5 rounded-xl border border-zinc-800 text-center">
+                        <div class="text-[9px] tracking-wider text-zinc-500 font-extrabold">AKI</div>
+                        <div id="hp-obd-voltage" class="font-mono-tech text-sm font-black text-white mt-0.5">-- V</div>
+                    </div>
+                    <div class="bg-zinc-900/70 p-2.5 rounded-xl border border-zinc-800 text-center">
+                        <div class="text-[9px] tracking-wider text-zinc-500 font-extrabold">CHECK ENGINE</div>
+                        <div id="hp-obd-dtc" class="font-mono-tech text-sm font-black text-emerald-400 mt-0.5">--</div>
+                    </div>
+                </div>
             </div>
 
             <!-- KARTU LOKASI PARKIR TERAKHIR DENGAN TAMPILAN PETA INTERAKTIF (POIN 2) -->
@@ -917,6 +957,9 @@
                 maxSpeedKmh: 0,
                 avgSpeedKmh: 0,
                 odometerKm: 0,
+                totalMonthlyFuelLiters: 0.0,
+                totalMonthlyFuelCostRp: 0,
+                obdHealth: null,
                 lastLat: null,
                 lastLng: null,
                 updatedAt: null,
@@ -1127,6 +1170,14 @@
             document.getElementById('trip-route-end').innerText = (trip.endTime || '--').replace(':', '.');
             document.getElementById('trip-route-category').innerText = (trip.category || 'PRIBADI').toUpperCase();
             document.getElementById('trip-route-avg').innerText = getTripAverageSpeed(trip) + ' km/j';
+            const fuelEl = document.getElementById('trip-route-fuel');
+            if (fuelEl) {
+                const fParts = [];
+                if (Number(trip.avgKmL) > 0) fParts.push(Number(trip.avgKmL).toFixed(1).replace('.', ',') + ' km/L');
+                if (Number(trip.fuelUsedL) > 0) fParts.push(Number(trip.fuelUsedL).toFixed(2).replace('.', ',') + ' L');
+                if (Number(trip.fuelCostRp) > 0) fParts.push('Rp ' + Math.round(Number(trip.fuelCostRp)).toLocaleString('id-ID'));
+                fuelEl.innerText = fParts.length ? fParts.join(' • ') : 'Belum ada data OBD-II';
+            }
             document.getElementById('trip-route-overlay').classList.remove('hidden-tab');
             setTimeout(function() { renderTripRouteMap(trip); }, 90);
         }
@@ -1449,6 +1500,12 @@
                 const durMin = Math.max(1, parseInt(t.durationMinutes || 1));
                     const avgSpd = getTripAverageSpeed(t) ? ` • Rata ${getTripAverageSpeed(t)} km/j` : '';
                 const maxSpd = t.maxSpeedKmh ? ` • Maks ${t.maxSpeedKmh} km/j` : '';
+                const fuelBits = [];
+                if (Number(t.avgKmL) > 0) fuelBits.push(Number(t.avgKmL).toFixed(1).replace('.', ',') + ' km/L');
+                if (Number(t.fuelCostRp) > 0) fuelBits.push('Rp ' + Math.round(Number(t.fuelCostRp)).toLocaleString('id-ID'));
+                const fuelLine = fuelBits.length
+                    ? `<div class="font-mono-tech text-[11px] text-amber-300/90 mt-1">BBM: ${escapeHtml(fuelBits.join(' • '))}</div>`
+                    : '';
                 const borderCls = idx > 0 ? 'border-t border-[#262626]' : '';
                 const hasRoute = !!t.route;
 
@@ -1463,6 +1520,7 @@
                                 <div class="font-mono-tech text-sm text-zinc-400 mt-1">
                                     ${distStr} km &nbsp;&bull;&nbsp; ${durMin} mnt<span class="text-xs text-zinc-500">${escapeHtml(avgSpd)}${escapeHtml(maxSpd)}</span>
                                 </div>
+                                ${fuelLine}
                             </div>
                             <span class="shrink-0 font-mono-tech text-[10px] font-extrabold tracking-wider ${hasRoute ? 'text-[#00E5FF]' : 'text-zinc-600'}">
                                 ${hasRoute ? 'RUTE &rsaquo;' : 'TANPA RUTE'}
@@ -1561,6 +1619,13 @@
                     const durMin = Math.max(1, parseInt(t.durationMinutes || 1));
                     const avgSpd = getTripAverageSpeed(t) ? `Rata ${getTripAverageSpeed(t)} km/j` : '';
                     const maxSpd = t.maxSpeedKmh ? `Maks ${t.maxSpeedKmh} km/j` : '';
+                    const fuelBits = [];
+                    if (Number(t.avgKmL) > 0) fuelBits.push(Number(t.avgKmL).toFixed(1).replace('.', ',') + ' km/L');
+                    if (Number(t.fuelUsedL) > 0) fuelBits.push(Number(t.fuelUsedL).toFixed(2).replace('.', ',') + ' L');
+                    if (Number(t.fuelCostRp) > 0) fuelBits.push('Rp ' + Math.round(Number(t.fuelCostRp)).toLocaleString('id-ID'));
+                    const fuelSub = fuelBits.length
+                        ? `<div class="font-mono-tech text-[10px] text-amber-300/90 mt-1">BBM: ${escapeHtml(fuelBits.join(' • '))}</div>`
+                        : '';
                     const catBadge = t.category ? `<span class="px-2 py-0.5 rounded bg-zinc-800 text-[10px] text-[#FF2BD6] font-mono-tech">${escapeHtml(t.category)}</span>` : '';
                     const borderTop = idx > 0 ? 'border-t border-[#262626]' : '';
                     const hasRoute = !!t.route;
@@ -1586,6 +1651,7 @@
                                     ${escapeHtml([avgSpd, maxSpd].filter(Boolean).join(' • '))}
                                 </div>
                             </div>
+                            ${fuelSub}
                         </div>
                     `;
                 }).join('');
@@ -1683,6 +1749,64 @@
             document.getElementById('hp-rekap-time').innerText = formatDuration(durSec);
             document.getElementById('hp-rekap-days').innerText = car.activeDaysCount || (new Set(filteredTrips.map(t => t.dateIso)).size) || 0;
             document.getElementById('hp-rekap-maxdist').innerText = formatKmDisplay(maxDist) + ' km';
+
+            // Kartu OBD-II & BBM Bulanan
+            let fuelLitersMonth = Number(car.totalMonthlyFuelLiters || 0);
+            let fuelCostMonth = Math.round(Number(car.totalMonthlyFuelCostRp || 0));
+            if (currentCatFilter !== 'ALL' && monthTripsForStats.length > 0) {
+                fuelLitersMonth = monthTripsForStats.reduce((s, t) => s + Number(t.fuelUsedL || 0), 0);
+                fuelCostMonth = Math.round(monthTripsForStats.reduce((s, t) => s + Number(t.fuelCostRp || 0), 0));
+            }
+            const fuelCostEl = document.getElementById('hp-fuel-cost-month');
+            const fuelLitersEl = document.getElementById('hp-fuel-liters-month');
+            const fuelAvgEl = document.getElementById('hp-fuel-avg-month');
+            const fuelRpkmEl = document.getElementById('hp-fuel-rpkm-month');
+            if (fuelCostEl) fuelCostEl.innerText = 'Rp ' + fuelCostMonth.toLocaleString('id-ID');
+            if (fuelLitersEl) fuelLitersEl.innerText = fuelLitersMonth.toFixed(1).replace('.', ',') + ' L terpakai';
+            const effKmL = (fuelLitersMonth >= 0.05 && kmVal >= 0.1) ? Math.min(99.9, kmVal / fuelLitersMonth) : 0;
+            const rpPerKm = (fuelCostMonth > 0 && kmVal >= 0.1) ? Math.round(fuelCostMonth / kmVal) : 0;
+            if (fuelAvgEl) fuelAvgEl.innerText = effKmL > 0 ? (effKmL.toFixed(1).replace('.', ',') + ' km/L') : '-- km/L';
+            if (fuelRpkmEl) fuelRpkmEl.innerText = 'Rp ' + rpPerKm.toLocaleString('id-ID') + ' / km';
+
+            const obdHealth = car.obdHealth || null;
+            const coolEl = document.getElementById('hp-obd-coolant');
+            const voltEl = document.getElementById('hp-obd-voltage');
+            const dtcEl = document.getElementById('hp-obd-dtc');
+            const obdBadge = document.getElementById('hp-obd-status-badge');
+            if (obdHealth && (obdHealth.coolantC !== null && obdHealth.coolantC !== undefined || obdHealth.voltage !== null && obdHealth.voltage !== undefined)) {
+                const cVal = (obdHealth.coolantC !== null && obdHealth.coolantC !== undefined) ? Math.round(Number(obdHealth.coolantC)) : null;
+                const vVal = (obdHealth.voltage !== null && obdHealth.voltage !== undefined) ? Number(obdHealth.voltage) : null;
+                const dtcCnt = Math.max(0, parseInt(obdHealth.dtcCount || 0, 10) || 0);
+                const cHot = cVal !== null && cVal >= 103;
+                const vLow = vVal !== null && vVal < 12.1;
+                const hasWarn = cHot || vLow || dtcCnt > 0;
+                if (coolEl) {
+                    coolEl.innerText = cVal !== null ? (cVal + '°C') : '--°C';
+                    coolEl.className = 'font-mono-tech text-sm font-black mt-0.5 ' + (cHot ? 'text-red-400' : 'text-white');
+                }
+                if (voltEl) {
+                    voltEl.innerText = vVal !== null ? (vVal.toFixed(1) + ' V') : '-- V';
+                    voltEl.className = 'font-mono-tech text-sm font-black mt-0.5 ' + (vLow ? 'text-red-400' : 'text-white');
+                }
+                if (dtcEl) {
+                    dtcEl.innerText = dtcCnt > 0 ? (dtcCnt + ' DTC') : '0 DTC';
+                    dtcEl.className = 'font-mono-tech text-sm font-black mt-0.5 ' + (dtcCnt > 0 ? 'text-red-400' : 'text-emerald-400');
+                }
+                if (obdBadge) {
+                    obdBadge.innerText = hasWarn ? 'PERHATIAN!' : 'ECU SEHAT';
+                    obdBadge.className = hasWarn
+                        ? 'shrink-0 px-2.5 py-1 rounded-full bg-red-500/20 border border-red-400/50 text-[10px] font-mono-tech font-extrabold text-red-300'
+                        : 'shrink-0 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-mono-tech font-extrabold text-emerald-300';
+                }
+            } else {
+                if (coolEl) { coolEl.innerText = '--°C'; coolEl.className = 'font-mono-tech text-sm font-black text-zinc-400 mt-0.5'; }
+                if (voltEl) { voltEl.innerText = '-- V'; voltEl.className = 'font-mono-tech text-sm font-black text-zinc-400 mt-0.5'; }
+                if (dtcEl) { dtcEl.innerText = '--'; dtcEl.className = 'font-mono-tech text-sm font-black text-zinc-400 mt-0.5'; }
+                if (obdBadge) {
+                    obdBadge.innerText = 'MENUNGGU OBD';
+                    obdBadge.className = 'shrink-0 px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-[10px] font-mono-tech font-extrabold text-zinc-400';
+                }
+            }
 
             // Peta Lokasi Parkir Terakhir
             if (car.lastLat && car.lastLng) {
@@ -1789,6 +1913,9 @@
                 // State payload hanya membawa rute trip terbaru. Jangan hapus
                 // rute yang sudah diterima lewat pesan purpose "route".
                 if (!merged.route && prev && prev.route) merged.route = prev.route;
+                if (!merged.fuelUsedL && prev && prev.fuelUsedL) merged.fuelUsedL = prev.fuelUsedL;
+                if (!merged.fuelCostRp && prev && prev.fuelCostRp) merged.fuelCostRp = prev.fuelCostRp;
+                if (!merged.avgKmL && prev && prev.avgKmL) merged.avgKmL = prev.avgKmL;
                 mapById[item.tripId] = merged;
             };
             if (Array.isArray(incomingLogs)) incomingLogs.forEach(mergeOne);
@@ -1830,6 +1957,15 @@
             car.maxSpeedKmh = Number(data.maxSpeedKmh ?? car.maxSpeedKmh ?? 0);
             car.avgSpeedKmh = Number(data.avgSpeedKmh ?? car.avgSpeedKmh ?? 0);
             car.odometerKm = Number(data.odometerKm ?? car.odometerKm ?? 0);
+            if (data.totalMonthlyFuelLiters !== undefined) car.totalMonthlyFuelLiters = Number(data.totalMonthlyFuelLiters || 0);
+            if (data.totalMonthlyFuelCostRp !== undefined) car.totalMonthlyFuelCostRp = Math.round(Number(data.totalMonthlyFuelCostRp || 0));
+            if (data.obdHealth && typeof data.obdHealth === 'object') {
+                car.obdHealth = {
+                    coolantC: data.obdHealth.coolantC ?? null,
+                    voltage: data.obdHealth.voltage ?? null,
+                    dtcCount: Math.max(0, parseInt(data.obdHealth.dtcCount || 0, 10) || 0)
+                };
+            }
             car.lastLat = data.lastLat ?? car.lastLat;
             car.lastLng = data.lastLng ?? car.lastLng;
             car.updatedAt = data.updatedAt || Date.now();

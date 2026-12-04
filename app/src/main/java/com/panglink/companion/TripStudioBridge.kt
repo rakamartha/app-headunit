@@ -15,6 +15,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.util.Base64
 import android.view.HapticFeedbackConstants
@@ -25,6 +27,7 @@ import androidx.exifinterface.media.ExifInterface
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -41,16 +44,21 @@ class TripStudioBridge(private val activity: Activity, private val evaluate: (St
         const val STORAGE_PERMISSION = 4103
         private const val IMAGE_ORIGIN = "https://studio.panglink.local/image/"
         private const val MAX_BYTES = 40L * 1024 * 1024
+        private const val PRUNE_GRACE_MS = 15_000L
+        private val ASSET_NAME_REGEX = Regex("[a-f0-9-]{36}\\.(jpg|png)")
     }
 
     private val images = File(activity.filesDir, "trip-studio").apply { mkdirs() }
     private val cache = File(activity.cacheDir, "trip-studio").apply { mkdirs() }
     private val executor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val segmentationBusy = AtomicBoolean(false)
     @Volatile private var destroyed = false
     private var photoCallback: String? = null
     private var photoDraft: String? = null
     private var cameraFile: File? = null
+    private var awaitingActivityResult = false
+    private var resumeRecoveryTask: Runnable? = null
     private var pendingGallery: Triple<File, String, String>? = null
     private var export: Transfer? = null
     private val segmenter by lazy {
@@ -92,6 +100,9 @@ class TripStudioBridge(private val activity: Activity, private val evaluate: (St
             if (photoCallback != null) { fail(callback, "Pemilih foto masih terbuka."); return@runOnUiThread }
             photoCallback = callback
             photoDraft = draftKey
+            awaitingActivityResult = true
+            resumeRecoveryTask?.let { mainHandler.removeCallbacks(it) }
+            resumeRecoveryTask = null
             try {
                 if (source == "camera") {
                     val file = File.createTempFile("camera-", ".jpg", cache)
@@ -114,7 +125,7 @@ class TripStudioBridge(private val activity: Activity, private val evaluate: (St
                     activity.startActivityForResult(intent, PICK)
                 }
             } catch (_: Exception) {
-                photoCallback = null; photoDraft = null; cameraFile?.delete(); cameraFile = null
+                photoCallback = null; photoDraft = null; awaitingActivityResult = false; cameraFile?.delete(); cameraFile = null
                 fail(callback, if (source == "camera") "Aplikasi kamera tidak tersedia. Pilih foto dari galeri." else "Pemilih foto tidak dapat dibuka.")
             }
         }
@@ -124,16 +135,42 @@ class TripStudioBridge(private val activity: Activity, private val evaluate: (St
         out.putString("studio.photoCallback", photoCallback)
         out.putString("studio.photoDraft", photoDraft)
         out.putString("studio.cameraFile", cameraFile?.name)
+        out.putBoolean("studio.awaitingActivityResult", awaitingActivityResult)
     }
 
     fun restoreState(saved: Bundle?) {
         photoCallback = saved?.getString("studio.photoCallback")
         photoDraft = saved?.getString("studio.photoDraft")
+        awaitingActivityResult = saved?.getBoolean("studio.awaitingActivityResult", photoCallback != null) ?: false
         saved?.getString("studio.cameraFile")?.takeIf { it.matches(Regex("camera-[A-Za-z0-9.-]+\\.jpg")) }?.let { cameraFile = File(cache, it) }
+    }
+
+    fun onResume() {
+        if (!awaitingActivityResult || photoCallback == null) return
+        resumeRecoveryTask?.let { mainHandler.removeCallbacks(it) }
+        val task = Runnable {
+            resumeRecoveryTask = null
+            if (!destroyed && awaitingActivityResult && photoCallback != null) {
+                val callback = photoCallback
+                photoCallback = null
+                photoDraft = null
+                awaitingActivityResult = false
+                cameraFile?.delete()
+                cameraFile = null
+                if (callback != null) reply(callback, JSONObject().put("cancelled", true))
+            }
+        }
+        resumeRecoveryTask = task
+        // Jika onActivityResult tidak pernah kembali (mis. re-entry singleTask atau kamera OEM),
+        // bebaskan kunci pemilih foto agar Galeri/Kamera tidak macet permanen.
+        mainHandler.postDelayed(task, 600L)
     }
 
     fun onActivityResult(request: Int, result: Int, data: Intent?): Boolean {
         if (request != PICK && request != CAMERA) return false
+        resumeRecoveryTask?.let { mainHandler.removeCallbacks(it) }
+        resumeRecoveryTask = null
+        awaitingActivityResult = false
         val callback = photoCallback ?: return true
         val draft = photoDraft
         photoCallback = null; photoDraft = null
@@ -212,11 +249,51 @@ class TripStudioBridge(private val activity: Activity, private val evaluate: (St
         } finally { bitmap?.recycle(); raw.delete() }
     }
 
-    private fun imageFile(url: String): File? {
+    private fun assetNameFromUrl(url: String): String? {
         if (!url.startsWith(IMAGE_ORIGIN)) return null
         val name = url.removePrefix(IMAGE_ORIGIN)
-        if (!name.matches(Regex("[a-f0-9-]{36}\\.(jpg|png)"))) return null
+        return name.takeIf { it.matches(ASSET_NAME_REGEX) }
+    }
+
+    private fun imageFile(url: String): File? {
+        val name = assetNameFromUrl(url) ?: return null
         return File(images, name).takeIf { it.isFile && it.canonicalFile.parentFile == images.canonicalFile }
+    }
+
+    @JavascriptInterface
+    fun pruneAssets(keepUrlsJson: String) {
+        if (destroyed || keepUrlsJson.length > 200_000) return
+        val keep = HashSet<String>()
+        try {
+            val array = JSONArray(keepUrlsJson)
+            val limit = minOf(array.length(), 500)
+            for (i in 0 until limit) {
+                assetNameFromUrl(array.optString(i, ""))?.let { keep.add(it) }
+            }
+        } catch (_: Exception) {
+            return
+        }
+        try {
+            val recovered = JSONObject(activity.getSharedPreferences("trip-studio", 0).getString("recovered", "{}") ?: "{}")
+            assetNameFromUrl(recovered.optString("url", ""))?.let { keep.add(it) }
+        } catch (_: Exception) {}
+        executor.execute {
+            if (destroyed) return@execute
+            val now = System.currentTimeMillis()
+            val rootDir = try { images.canonicalFile } catch (_: Exception) { return@execute }
+            images.listFiles()?.forEach { file ->
+                try {
+                    if (file.isFile &&
+                        file.name.matches(ASSET_NAME_REGEX) &&
+                        file.canonicalFile.parentFile == rootDir &&
+                        file.name !in keep &&
+                        now - file.lastModified() > PRUNE_GRACE_MS
+                    ) {
+                        file.delete()
+                    }
+                } catch (_: Exception) {}
+            }
+        }
     }
 
     fun intercept(url: String): WebResourceResponse? {
@@ -331,7 +408,7 @@ class TripStudioBridge(private val activity: Activity, private val evaluate: (St
 
     fun onRequestPermissionsResult(request: Int, grants: IntArray): Boolean {
         if (request != STORAGE_PERMISSION) return false
-        val pending = pendingGallery; pendingGallery = null
+        val pending = synchronized(this) { val current = pendingGallery; pendingGallery = null; current }
         if (pending != null) {
             if (grants.firstOrNull() == PackageManager.PERMISSION_GRANTED) saveGallery(pending.first, pending.second, pending.third)
             else { pending.first.delete(); fail(pending.third, "Izin penyimpanan ditolak. Anda tetap dapat membagikan gambar lewat tombol Bagikan.") }
@@ -374,8 +451,14 @@ class TripStudioBridge(private val activity: Activity, private val evaluate: (St
 
     fun destroy() {
         destroyed = true
-        synchronized(this) { export?.id?.let { cancelImageExport(it) } }
-        pendingGallery?.first?.delete(); pendingGallery = null
+        resumeRecoveryTask?.let { mainHandler.removeCallbacks(it) }
+        resumeRecoveryTask = null
+        awaitingActivityResult = false
+        synchronized(this) {
+            export?.id?.let { cancelImageExport(it) }
+            pendingGallery?.first?.delete()
+            pendingGallery = null
+        }
         if (segmenterUsed && !segmentationBusy.get()) segmenter.close()
         // Tasks already queued finish and release their bitmaps. ML callbacks also use this executor.
         if (!segmentationBusy.get()) executor.shutdown()

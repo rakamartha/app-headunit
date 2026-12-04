@@ -1029,8 +1029,19 @@
         }
 
         function saveVehiclesToStorage() {
-            localStorage.setItem('gc_hp_vehicles_v4', JSON.stringify(vehiclesMap));
-            localStorage.setItem('gc_hp_active_car', activeCarCode);
+            const payload = JSON.stringify(vehiclesMap);
+            try {
+                localStorage.setItem('gc_hp_vehicles_v4', payload);
+                localStorage.setItem('gc_hp_active_car', activeCarCode);
+            } catch (err) {
+                // Jika kuota penuh akibat draft Studio lokal, pangkas draft lama lalu coba simpan ulang.
+                if (window.TripStudioStorage && typeof TripStudioStorage.pruneLocal === 'function' && TripStudioStorage.pruneLocal(0, 0) > 0) {
+                    localStorage.setItem('gc_hp_vehicles_v4', payload);
+                    localStorage.setItem('gc_hp_active_car', activeCarCode);
+                    return;
+                }
+                throw err;
+            }
         }
 
         // =========================================================================
@@ -2580,6 +2591,17 @@
             }
         }
 
+        function cleanupCarStudioAssets(carId) {
+            if (!window.TripStudioStorage || typeof TripStudioStorage.removeByCar !== 'function') return;
+            Promise.resolve(TripStudioStorage.removeByCar(carId)).then(function () {
+                if (window.StudioBridge && typeof StudioBridge.pruneAssets === 'function' && typeof TripStudioStorage.listAssetUrls === 'function') {
+                    return TripStudioStorage.listAssetUrls().then(function (keep) {
+                        StudioBridge.pruneAssets(JSON.stringify(keep));
+                    });
+                }
+            }).catch(function () {});
+        }
+
         function deleteVehicle(carId) {
             const car = vehiclesMap[carId];
             if (!car) return;
@@ -2588,6 +2610,7 @@
             delete vehiclesMap[carId];
             if (activeCarCode === carId) activeCarCode = Object.keys(vehiclesMap)[0] || '';
             saveVehiclesToStorage();
+            cleanupCarStudioAssets(carId);
             syncServiceComponentsRef();
             renderHeaderAndSelector();
             renderActiveVehicleUI();
@@ -2619,6 +2642,7 @@
             reset.monthKey = car.monthKey || '';
             vehiclesMap[car.carId] = reset;
             saveVehiclesToStorage();
+            cleanupCarStudioAssets(car.carId);
             syncServiceComponentsRef();
             renderHeaderAndSelector();
             renderActiveVehicleUI();
@@ -4025,6 +4049,12 @@
                 return;
             }
             setOtaModalView('DOWNLOADING');
+            const bar = document.getElementById('ota-download-bar');
+            const title = document.getElementById('ota-download-title');
+            const txt = document.getElementById('ota-download-status-text');
+            if (bar) { bar.style.background = ''; bar.style.width = '5%'; }
+            if (title) title.innerText = 'Mengunduh PangLink APK...';
+            if (txt) txt.innerText = 'Menyiapkan unduhan...';
             setUpdateBarState('DOWNLOADING', { message: 'Menyiapkan unduhan APK' });
             window.AndroidBridge.startUpdateDownloadWithHash(pendingOtaApkUrl, checksum);
         }
@@ -4035,17 +4065,22 @@
             const txt = document.getElementById('ota-download-status-text');
             const title = document.getElementById('ota-download-title');
             const safePct = Math.max(5, Math.min(100, parseInt(pct, 10) || 0));
-            if (bar) bar.style.width = safePct + '%';
+            if (bar) {
+                bar.style.background = state === 'ERROR' ? '#ef4444' : '';
+                bar.style.width = safePct + '%';
+            }
             if (txt) txt.innerText = message || '';
-            setUpdateBarState('DOWNLOADING', { message: message || ('Mengunduh ' + safePct + '%') });
             if (state === 'COMPLETE') {
                 if (title) title.innerText = 'Unduhan Selesai! Membuka Installer...';
                 if (bar) bar.style.width = '100%';
+                setUpdateBarState('DOWNLOADING', { message: message || 'Membuka installer Android...' });
                 setTimeout(() => closeOtaModal(), 2200);
             } else if (state === 'ERROR') {
                 if (title) title.innerText = 'Unduhan Gagal';
-                if (bar) bar.style.background = '#ef4444';
                 setUpdateBarState('ERROR', { message: message || 'Unduhan gagal' });
+            } else {
+                if (title) title.innerText = 'Mengunduh PangLink APK...';
+                setUpdateBarState('DOWNLOADING', { message: message || ('Mengunduh ' + safePct + '%') });
             }
         };
 

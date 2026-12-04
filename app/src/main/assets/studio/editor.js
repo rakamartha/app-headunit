@@ -89,7 +89,8 @@
     function prepareMap() {
         if (!wantsMap()) { setStatus(); return; }
         const route = state.elements.find(e => e.kind === 'route'), s = C.size(state, 960);
-        const aspect = route ? route.w * s.w / (route.h * s.h) : s.w / s.h;
+        const fullMap = state.background.type === 'map' && state.mode !== 'card' && state.mode !== 'map';
+        const aspect = (!fullMap && route) ? route.w * s.w / (route.h * s.h) : s.w / s.h;
         const current = session;
         mapTask = assets.prepareMap(C.privateRoutes(data.segments, state.privacy), aspect).catch(() => { assets.mapStatus = 'Peta tidak tersedia — jalur GPS tetap ditampilkan'; }).then(() => { if (session === current && !host.hidden) { setStatus(); schedule(); thumbnails(); } });
         setStatus();
@@ -121,9 +122,10 @@
     const select = (label, path, value, options) => '<div class="ss-row"><label>' + label + '</label><select aria-label="' + label + '" data-bind="' + path + '">' + options.map(v => '<option value="' + esc(v[0]) + '"' + (value === v[0] ? ' selected' : '') + '>' + esc(v[1]) + '</option>').join('') + '</select></div>';
     const colorInput = (label, path, value) => '<div class="ss-row"><label>' + label + '</label><input aria-label="' + label + '" type="color" data-bind="' + path + '" value="' + value + '"></div>';
     function setTab(next) {
-        tab = next; manual = false; panel(); host.querySelectorAll('.ss-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab)); fit();
+        tab = next; manual = false; scalingBase = null; panel(); host.querySelectorAll('.ss-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab)); fit();
     }
     function panel() {
+        scalingBase = null;
         const p = $('ss-panel'), el = state.elements.find(e => e.id === selected);
         if (tab === 'template') { p.hidden = true; return; }
         p.hidden = false; let html = '<div class="ss-panel-head"><strong>' + esc(labels[tab] || tab) + '</strong><button data-action="panel-close" aria-label="Tutup pengaturan">' + icon('close') + '</button></div>';
@@ -145,7 +147,7 @@
             html += '<p class="ss-hint">Racing Sector membagi panjang jalur menjadi tiga bagian visual, bukan waktu sektor sirkuit.</p>' + toggle('Tampilkan peta di belakang rute', 'route.map', state.route.map) + colorInput('Warna jalur', 'route.color', state.route.color) + range('Ketebalan', 'route.width', state.route.width, 1, 18) + range('Opacity', 'route.opacity', state.route.opacity, .1, 1, .05) + range('Outline', 'route.outline', state.route.outline, 0, 8) + range('Glow', 'route.glow', state.route.glow, 0, 30);
             const route = state.elements.find(e => e.kind === 'route'); html += '<button data-action="toggle-route">' + (route && route.visible ? 'Sembunyikan jalur' : 'Tampilkan jalur') + '</button>';
         } else if (tab === 'sticker') {
-            html += '<div class="ss-row"><input id="ss-custom-text" type="text" maxlength="250" placeholder="Tulis cerita perjalanan…" aria-label="Teks custom" style="flex:1"><button data-action="add-text">Tambah</button></div><div class="ss-grid">' + ['↗', '★', '⚑', '♡', '➜', '✦', '🏁', '🚗', '⛰', '☀', '✈', '📍'].map(v => '<button data-sticker="' + v + '" style="font-size:23px">' + v + '</button>').join('') + '</div><p class="ss-hint">Ketuk elemen lalu buka Adjust untuk font, warna, ukuran, dan posisi.</p>';
+            html += '<div class="ss-row"><input id="ss-custom-text" type="text" maxlength="250" placeholder="Tulis cerita perjalanan…" aria-label="Teks custom" style="flex:1"><button data-action="add-text">Tambah</button></div><div class="ss-grid">' + ['↗', '★', '⚑', '♡', '➜', '✦', '❖', '▲', '◎', '✹', '➤', '⌖'].map(v => '<button data-sticker="' + v + '" style="font-size:23px">' + v + '</button>').join('') + '</div><p class="ss-hint">Ketuk elemen lalu buka Adjust untuk font, warna, ukuran, dan posisi.</p>';
         } else if (tab === 'depth') {
             html += '<p class="ss-hint">Foto → statistik & rute → kendaraan. Segmentasi diproses di perangkat. Model Google Play services perlu diunduh saat pertama kali digunakan.</p>';
             if (state.background.type !== 'photo') html += '<button data-action="gallery">Pilih foto kendaraan</button>';
@@ -165,9 +167,9 @@
                     if (el.kind !== 'subject') html += range('Ukuran', 'element.scale', 1, .3, 2.5, .01) + range('Rotasi', 'element.rotation', el.rotation, -180, 180);
                     html += range('Opacity', 'element.opacity', el.opacity, .05, 1, .05);
                     if (!['route', 'subject'].includes(el.kind)) html += select('Font', 'element.font', el.font, [['modern', 'Modern Sans'], ['technical', 'Technical Mono'], ['classic', 'Classic Serif'], ['rounded', 'Rounded Sans']]) + range('Ukuran font', 'element.fontSize', el.fontSize, 10, 120) + colorInput('Warna teks', 'element.color', el.color || '#ffffff') + select('Perataan teks', 'element.align', el.align, [['left', 'Kiri'], ['center', 'Tengah'], ['right', 'Kanan']]);
-                    html += '<div class="ss-grid"><button data-align="left">Kiri</button><button data-align="center">Tengah X</button><button data-align="right">Kanan</button><button data-align="top">Atas</button><button data-align="middle">Tengah Y</button><button data-align="bottom">Bawah</button></div>';
+                    if (el.kind !== 'subject') html += '<div class="ss-grid"><button data-align="left">Kiri</button><button data-align="center">Tengah X</button><button data-align="right">Kanan</button><button data-align="top">Atas</button><button data-align="middle">Tengah Y</button><button data-align="bottom">Bawah</button></div>';
                 }
-                html += '<div class="ss-grid two"><button data-action="duplicate">Duplikat</button><button data-action="delete" class="ss-danger"' + (el.locked ? ' disabled' : '') + '>Hapus elemen</button></div>';
+                html += '<div class="ss-grid two"><button data-action="duplicate"' + (['subject', 'route'].includes(el.kind) ? ' disabled' : '') + '>Duplikat</button><button data-action="delete" class="ss-danger"' + (el.locked ? ' disabled' : '') + '>Hapus elemen</button></div>';
             }
         } else if (tab === 'filter' || tab === 'crop') {
             if (tab === 'crop') {
@@ -222,7 +224,7 @@
         case 'panel-close': setTab('template'); break;
         case 'undo': state = history.undo(); reconcile(); break;
         case 'redo': state = history.redo(); reconcile(); break;
-        case 'theme': state.light = !state.light; state.elements.filter(e => e.kind === 'stat').forEach(e => { e.color = state.light && !['highway', 'stamp', 'cinematic'].includes(state.template) ? '#12212d' : '#f5f7fa'; }); changed(); break;
+        case 'theme': state.light = !state.light; state.elements.filter(e => e.kind === 'stat').forEach(e => { e.color = state.light && !['highway', 'cinematic'].includes(state.template) ? '#12212d' : '#f5f7fa'; }); changed(); break;
         case 'gallery': case 'camera': await pick(d.action === 'camera'); break;
         case 'share': case 'save': openExport(); break;
         case 'export-close': $('ss-export').hidden = true; break;
@@ -230,7 +232,7 @@
         case 'export-save': await exportImage('save'); break;
         case 'draft': if (await persist()) toast('Draft tersimpan. Anda dapat melanjutkan dari detail perjalanan ini.'); break;
         case 'add-text': { const text = $('ss-custom-text').value.trim(); if (text) addText(text, false); break; }
-        case 'delete': if (el && !el.locked) { state.elements = state.elements.filter(e => e.id !== el.id); selected = null; changed(); panel(); } break;
+        case 'delete': if (el && !el.locked) { if (el.kind === 'subject') state.depth.enabled = false; state.elements = state.elements.filter(e => e.id !== el.id); selected = null; changed(); panel(); } break;
         case 'duplicate': if (el && !['subject', 'route'].includes(el.kind) && state.elements.length < 60) { const dup = C.clone(el); dup.id = 'copy-' + Date.now(); dup.x += .03; dup.y += .03; dup.locked = false; C.fitElement(dup, state); state.elements.push(dup); selected = dup.id; changed(); panel(); } else toast('Layer ini tidak dapat diduplikat.'); break;
         case 'lock': if (el) { el.locked = !el.locked; changed(); panel(); } break;
         case 'reset': if (confirm('Reset posisi, teks, dan statistik ke template ini? Foto dan privasi tetap tersimpan.')) { C.applyTemplate(state, data, state.template); selected = null; changed(); panel(); prepareMap(); } break;
@@ -283,7 +285,7 @@
     function change(event) {
         if (busy) return;
         const t = event.target;
-        if (t.dataset.bind) { bindInput(t); scalingBase = null; changed(); prepareMap(); if (t.tagName === 'SELECT' || t.type === 'checkbox') panel(); }
+        if (t.dataset.bind) { bindInput(t); scalingBase = null; changed(); prepareMap(); if (t.tagName === 'SELECT' || t.type === 'checkbox' || t.dataset.bind === 'element.scale') panel(); }
         else if (t.dataset.stat) {
             const id = t.dataset.stat, e = state.elements.find(e => e.field === id);
             if (e) state.elements.filter(item => item.field === id).forEach(item => { item.visible = t.checked; });
@@ -301,7 +303,7 @@
         const id = 'text-' + Date.now(); state.elements.push(C.element(id, sticker ? 'sticker' : 'text', .15, .45, sticker ? .2 : .7, sticker ? .15 : .08, { text, fontSize: sticker ? 85 : 36, color: state.light ? '#12212d' : '#ffffff' })); selected = id; changed(); setTab('adjust');
     }
     async function reconcile() {
-        selected = state.elements.some(e => e.id === selected) ? selected : null; manual = false;
+        selected = state.elements.some(e => e.id === selected) ? selected : null; manual = false; scalingBase = null;
         try { if (state.background.photo) await assets.image(state.background.photo); if (state.depth.asset) await assets.image(state.depth.asset); } catch (e) { toast(e.message); }
         changed(false); panel(); fit(); prepareMap();
     }
@@ -450,7 +452,8 @@
             gesture.guideX = gesture.guideY = false;
             if (Math.abs(e.x + e.w / 2 - .5) < .012) { e.x = .5 - e.w / 2; gesture.guideX = true; }
             if (Math.abs(e.y + e.h / 2 - .5) < .012) { e.y = .5 - e.h / 2; gesture.guideY = true; }
-            if (Math.abs(e.rotation % 90) < 3) e.rotation = Math.round(e.rotation / 90) * 90;
+            const snapAngle = Math.round(e.rotation / 90) * 90;
+            if (Math.abs(e.rotation - snapAngle) < 3) e.rotation = snapAngle;
             C.fitElement(e, state);
         } else if (state.background.type === 'photo') {
             const b = gesture.before.background;
@@ -489,15 +492,27 @@
         const el = state.elements.find(e => e.id === selected); if (!el || el.locked || busy) return;
         const d = event.shiftKey ? .02 : .003;
         if (event.key === 'ArrowLeft') el.x -= d; else if (event.key === 'ArrowRight') el.x += d; else if (event.key === 'ArrowUp') el.y -= d; else if (event.key === 'ArrowDown') el.y += d;
-        else if (event.key === 'Delete') { state.elements = state.elements.filter(e => e.id !== el.id); selected = null; }
+        else if (event.key === 'Delete') { if (el.kind === 'subject') state.depth.enabled = false; state.elements = state.elements.filter(e => e.id !== el.id); selected = null; }
         else return;
         event.preventDefault(); if (selected && el.kind !== 'subject') C.fitElement(el, state); changed(); panel();
+    }
+    async function pruneNativeAssets(includeLiveHistory) {
+        if (!root.StudioBridge || typeof root.StudioBridge.pruneAssets !== 'function' || !Store || typeof Store.listAssetUrls !== 'function') return;
+        try {
+            const extra = [];
+            if (includeLiveHistory && state) extra.push(state);
+            if (includeLiveHistory && history && Array.isArray(history.items)) {
+                history.items.forEach(item => { try { extra.push(JSON.parse(item)); } catch (_) {} });
+            }
+            const keep = await Store.listAssetUrls(extra);
+            root.StudioBridge.pruneAssets(JSON.stringify(keep));
+        } catch (_) {}
     }
     async function open(car, trip) {
         if (!car || !trip || !trip.tripId) throw Error('Pilih perjalanan yang tersimpan terlebih dahulu.');
         if (host && !host.hidden) return;
         if (!host) markup();
-        session++; data = C.tripData(car, trip); key = JSON.stringify([data.carId, data.id]); state = C.create(data); history = new C.History(state); assets = new R.Assets(); selected = null; tab = 'template'; busy = false; closing = false; manual = false; pointers.clear(); gesture = null;
+        session++; data = C.tripData(car, trip); key = JSON.stringify([data.carId, data.id]); state = C.create(data); history = new C.History(state); assets = new R.Assets(); selected = null; tab = 'template'; busy = false; closing = false; manual = false; scalingBase = null; pointers.clear(); gesture = null;
         lastFocus = document.activeElement; previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; host.hidden = false;
         $('ss-export').hidden = true; $('ss-toast').hidden = true; $('ss-draft').textContent = 'MEMUAT DRAFT…'; $('ss-carousel').innerHTML = '';
         setBusy(true, 'Memuat draft…');
@@ -515,14 +530,16 @@
             try { const recovered = JSON.parse(root.StudioBridge.takeRecoveredPhoto(key)); if (recovered.url) { await setPhoto(recovered.url, recovered.width, recovered.height); toast('Foto dari kamera / galeri dipulihkan ke draft ini.'); } } catch (_) { toast('Foto pemulihan tidak dapat dibaca.'); }
         }
         setBusy(false); setTab('template'); thumbnails(); host.querySelector('[data-action="close"]').focus();
+        pruneNativeAssets(true);
     }
     async function close() {
         if (!host || host.hidden || closing) return;
         if (busy) { toast('Tunggu proses foto / ekspor selesai.'); return; }
         closing = true;
         if (!await persist() && !confirm('Draft gagal disimpan. Tetap tutup editor?')) { closing = false; return; }
-        host.hidden = true; session++; clearTimeout(saveTimer); clearTimeout(thumbTimer); assets.clear(); Store.release(); document.body.style.overflow = previousOverflow;
+        host.hidden = true; session++; clearTimeout(saveTimer); clearTimeout(thumbTimer); scalingBase = null; assets.clear(); Store.release(); document.body.style.overflow = previousOverflow;
         closing = false;
+        pruneNativeAssets(false);
         if (lastFocus && lastFocus.isConnected) lastFocus.focus();
     }
     function back() {

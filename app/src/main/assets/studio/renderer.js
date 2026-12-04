@@ -110,11 +110,22 @@
     }
     function background(ctx, state, assets, w, h) {
         const b = state.background;
-        if (state.mode === 'sticker' || b.type === 'transparent') return;
+        if (state.mode === 'sticker' || b.type === 'transparent') return false;
         if (b.type === 'photo' && state.mode !== 'card' && state.mode !== 'map') {
             const image = assets.get(b.photo);
             if (image) drawPhoto(ctx, image, b, w, h);
             else { ctx.fillStyle = '#161b25'; ctx.fillRect(0, 0, w, h); }
+        } else if (b.type === 'map' && state.mode !== 'card' && state.mode !== 'map' && !state.privacy.noMap) {
+            if (assets.map) {
+                ctx.drawImage(assets.map.canvas, 0, 0, w, h);
+                ctx.save(); ctx.fillStyle = state.light ? 'rgba(255,255,255,0.24)' : 'rgba(8,12,20,0.42)'; ctx.fillRect(0, 0, w, h); ctx.restore();
+                return true;
+            }
+            ctx.fillStyle = state.light ? '#e4ebf0' : '#172530'; ctx.fillRect(0, 0, w, h);
+            ctx.save(); ctx.strokeStyle = state.light ? '#15202e18' : '#ffffff12'; ctx.lineWidth = Math.max(1, w / 600);
+            for (let i = 1; i < 10; i++) { ctx.beginPath(); ctx.moveTo(i * w / 10, 0); ctx.lineTo(i * w / 10, h); ctx.moveTo(0, i * h / 10); ctx.lineTo(w, i * h / 10); ctx.stroke(); }
+            ctx.restore();
+            return false;
         } else if (b.type === 'gradient') {
             const rad = b.angle * Math.PI / 180, dx = Math.cos(rad) * w / 2, dy = Math.sin(rad) * h / 2;
             const g = ctx.createLinearGradient(w / 2 - dx, h / 2 - dy, w / 2 + dx, h / 2 + dy); g.addColorStop(0, b.color); g.addColorStop(1, b.color2); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
@@ -128,6 +139,7 @@
             }
         }
         if (b.type === 'photo' && state.mode !== 'card' && state.mode !== 'map') { ctx.save(); ctx.globalAlpha = b.overlay; ctx.fillStyle = b.overlayColor; ctx.fillRect(0, 0, w, h); ctx.restore(); }
+        return false;
     }
     function decoration(ctx, s, w, h) {
         if (s.mode === 'sticker' || s.mode === 'map' || s.mode === 'overlay') return;
@@ -143,8 +155,8 @@
             ctx.fillStyle = '#ffffff'; ctx.font = 'bold ' + w * .14 + 'px sans-serif'; ctx.fillText('↗', w * .77, h * .34);
         } else if (t === 'stamp') {
             ctx.fillStyle = s.light ? '#faead7' : '#ab4438'; ctx.fillRect(x, y, cw, ch);
-            ctx.strokeStyle = '#efdfbe'; ctx.lineWidth = w * .018; ctx.setLineDash([w * .018, w * .016]); ctx.strokeRect(x, y, cw, ch); ctx.setLineDash([]);
-            ctx.strokeStyle = '#f9debb'; ctx.lineWidth = w * .002; ctx.strokeRect(x + w * .025, y + w * .025, cw - w * .05, ch - w * .05);
+            ctx.strokeStyle = s.light ? '#b88b61' : '#efdfbe'; ctx.lineWidth = w * .018; ctx.setLineDash([w * .018, w * .016]); ctx.strokeRect(x, y, cw, ch); ctx.setLineDash([]);
+            ctx.strokeStyle = s.light ? '#c9a882' : '#f9debb'; ctx.lineWidth = w * .002; ctx.strokeRect(x + w * .025, y + w * .025, cw - w * .05, ch - w * .05);
         } else if (t === 'glass') {
             // Blur only the already-rendered background, using the very same canvas in preview/export.
             ctx.save(); rounded(ctx, x, h * .635, cw, h * .31, w * .04); ctx.clip();
@@ -247,8 +259,9 @@
     }
     function render(canvas, state, data, assets) {
         const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height, scale = Math.min(w, h) / 600;
-        ctx.clearRect(0, 0, w, h); ctx.save(); background(ctx, state, assets, w, h);
-        const segments = C.privateRoutes(data.segments, state.privacy); let mapUsed = false;
+        ctx.clearRect(0, 0, w, h); ctx.save();
+        let mapUsed = background(ctx, state, assets, w, h);
+        const segments = C.privateRoutes(data.segments, state.privacy);
         decoration(ctx, state, w, h);
         state.elements.forEach(el => {
             if (!visible(el, state)) return;
@@ -261,7 +274,7 @@
                 }
             } else {
                 const ew = el.w * w, eh = el.h * h; ctx.translate((el.x + el.w / 2) * w, (el.y + el.h / 2) * h); ctx.rotate(el.rotation * Math.PI / 180); ctx.translate(-ew / 2, -eh / 2);
-                if (el.kind === 'route') mapUsed = drawRoute(ctx, segments, state, assets, ew, eh, scale, state.mode !== 'sticker' && (state.route.map || state.background.type === 'map' || state.mode === 'map')) || mapUsed;
+                if (el.kind === 'route') mapUsed = drawRoute(ctx, segments, state, assets, ew, eh, scale, state.mode !== 'sticker' && (state.route.map || state.mode === 'map' || (state.background.type === 'map' && state.mode === 'card'))) || mapUsed;
                 else text(ctx, el, data, state, ew, eh, scale);
             }
             ctx.restore();

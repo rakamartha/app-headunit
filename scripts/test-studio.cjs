@@ -70,4 +70,76 @@ for (const x of [0, 540]) for (const y of [0, 960]) {
     const dx = x - 270 - photo.x * 540, dy = y - 480 - photo.y * 960;
     assert(Math.abs((dx * cos + dy * sin) / scale) <= 400.001 && Math.abs((-dx * sin + dy * cos) / scale) <= 600.001, 'rotated crop covers every canvas corner');
 }
-console.log('Trip Studio model OK: real-data adapter, missing data, GPS gaps, measured speed, privacy zones/crossings, 12 templates, ratios, history, draft validation, no trip mutation.');
+
+// Regression 1: Postage Stamp in light mode must use dark text on cream background (#faead7).
+{
+    const lightStamp = C.create(data, 'stamp');
+    lightStamp.light = true;
+    C.applyTemplate(lightStamp, data, 'stamp');
+    const stat = lightStamp.elements.find(e => e.kind === 'stat');
+    assert.equal(stat.color, '#12212d', 'Postage Stamp light mode must use dark text');
+}
+
+// Regression 2: Background=map renders full-bleed map background and OSM attribution.
+{
+    const calls = [];
+    const fakeCtx = {
+        clearRect() {}, save() {}, restore() {}, fillRect(...a) { calls.push(['fillRect', a]); },
+        strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, stroke() {},
+        fill() {}, arc() {}, arcTo() {}, clip() {}, setLineDash() {}, translate() {}, rotate() {},
+        scale() {}, drawImage(...a) { calls.push(['drawImage', a]); },
+        measureText: t => ({ width: String(t).length * 7 }),
+        fillText(t) { calls.push(['fillText', String(t)]); },
+        createLinearGradient: () => ({ addColorStop() {} }),
+        createRadialGradient: () => ({ addColorStop() {} })
+    };
+    const rCtx = vm.createContext({ window: { TripStudioCore: C }, Math, Object, Array, String, Number, Promise, Map, JSON });
+    rCtx.window.TripStudioCore = C;
+    vm.runInContext(fs.readFileSync(path.join(assets, 'studio', 'renderer.js'), 'utf8'), rCtx);
+    const R = rCtx.window.TripStudioRenderer;
+    const state = C.create(data, 'cinematic');
+    state.background.type = 'map';
+    const fakeCanvas = { width: 540, height: 960, getContext: () => fakeCtx };
+    const fakeAssets = {
+        map: { canvas: { id: 'osm-map' }, world: 256, cx: 0.5, cy: 0.5, width: 540, height: 960 },
+        get: () => null
+    };
+    R.render(fakeCanvas, state, data, fakeAssets);
+    assert(calls.some(c => c[0] === 'drawImage' && c[1][0] && c[1][0].id === 'osm-map' && c[1][3] === 540 && c[1][4] === 960),
+        'background.type=map must render map tiles across the full poster canvas');
+    assert(calls.some(c => c[0] === 'fillText' && c[1].includes('OpenStreetMap')),
+        'background.type=map must keep OpenStreetMap attribution on top');
+}
+
+// Regression 3: TripStudioStorage caps localStorage drafts, cleans by carId, and lists active assets without touching vehicle keys.
+(async () => {
+    const storeMap = new Map([['gc_hp_vehicles_v4', '{"CAR1":{}}']]);
+    const localStorage = {
+        get length() { return storeMap.size; },
+        key: i => Array.from(storeMap.keys())[i] || null,
+        getItem: k => storeMap.has(k) ? storeMap.get(k) : null,
+        setItem: (k, v) => storeMap.set(k, String(v)),
+        removeItem: k => storeMap.delete(k)
+    };
+    const sCtx = vm.createContext({ window: {}, localStorage, Date, JSON, Array, Object, String, Number, Set, Map, Promise, Math });
+    vm.runInContext(fs.readFileSync(path.join(assets, 'studio', 'storage.js'), 'utf8'), sCtx);
+    const Store = sCtx.window.TripStudioStorage;
+    const asset1 = 'https://studio.panglink.local/image/11111111-1111-1111-1111-111111111111.jpg';
+    const asset2 = 'https://studio.panglink.local/image/22222222-2222-2222-2222-222222222222.png';
+    for (let i = 0; i < 30; i++) {
+        const carId = i < 5 ? 'CAR-OLD' : 'CAR-KEEP';
+        await Store.save(JSON.stringify([carId, 'trip-' + i]), {
+            background: { photo: i === 29 ? asset1 : '' },
+            depth: { asset: i === 29 ? asset2 : '' }
+        });
+    }
+    const studioKeys = Array.from(storeMap.keys()).filter(k => k.startsWith('panglink-trip-studio:draft:'));
+    assert(studioKeys.length <= 25, 'localStorage studio drafts must be capped at 25');
+    assert.equal(storeMap.get('gc_hp_vehicles_v4'), '{"CAR1":{}}', 'vehicle storage key must never be pruned');
+    const urls = await Store.listAssetUrls();
+    assert.deepEqual(urls.sort(), [asset1, asset2].sort(), 'active draft assets must be listed');
+    await Store.removeByCar('CAR-KEEP');
+    const afterDelete = Array.from(storeMap.keys()).filter(k => k.includes('CAR-KEEP'));
+    assert.equal(afterDelete.length, 0, 'removeByCar must remove all drafts for deleted vehicle');
+    console.log('Trip Studio model OK: real-data adapter, missing data, GPS gaps, measured speed, privacy zones/crossings, 12 templates, ratios, history, draft validation, light stamp contrast, map background, storage quota cap & cleanup, no trip mutation.');
+})().catch(err => { console.error(err); process.exitCode = 1; });

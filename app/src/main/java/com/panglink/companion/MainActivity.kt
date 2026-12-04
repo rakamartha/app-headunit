@@ -48,6 +48,7 @@ class MainActivity : Activity() {
     private lateinit var tripStudio: TripStudioBridge
     private var backNavigationPending = false
     private var connectivityManager: ConnectivityManager? = null
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val REQ_EXPORT_CSV = 3001
     @Volatile private var pendingCsvContent: String? = null
 
@@ -135,10 +136,8 @@ class MainActivity : Activity() {
             settings.allowUniversalAccessFromFileURLs = false
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
-            settings.userAgentString = "Mozilla/5.0 (Linux; Android 13; PangLinkCompanion) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36" 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            }
+            settings.userAgentString = "Mozilla/5.0 (Linux; Android 13; PangLinkCompanion) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36"
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             wv.overScrollMode = View.OVER_SCROLL_NEVER
 
             wv.webViewClient = object : WebViewClient() {
@@ -212,16 +211,24 @@ class MainActivity : Activity() {
 
     private fun registerAutoNetworkSync() {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                connectivityManager?.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
-                    override fun onAvailable(network: Network) {
-                        runOnUiThread { webView?.evaluateJavascript("if(window.onNativeNetworkChange) window.onNativeNetworkChange(true);", null) }
+            val callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            webView?.evaluateJavascript("if(window.onNativeNetworkChange) window.onNativeNetworkChange(true);", null)
+                        }
                     }
-                    override fun onLost(network: Network) {
-                        runOnUiThread { webView?.evaluateJavascript("if(window.onNativeNetworkChange) window.onNativeNetworkChange(false);", null) }
+                }
+                override fun onLost(network: Network) {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            webView?.evaluateJavascript("if(window.onNativeNetworkChange) window.onNativeNetworkChange(false);", null)
+                        }
                     }
-                })
+                }
             }
+            connectivityManager?.registerDefaultNetworkCallback(callback)
+            networkCallback = callback
         } catch (_: Throwable) {}
     }
 
@@ -249,9 +256,15 @@ class MainActivity : Activity() {
         } catch (_: Throwable) {}
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        tripStudio.onResume()
+    }
+
     override fun onResume() {
         super.onResume()
         hideSystemUI()
+        tripStudio.onResume()
         val update = pendingOtaUpdate
         if (update != null) {
             pendingOtaUpdate = null
@@ -266,11 +279,27 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        networkCallback?.let { cb ->
+            try { connectivityManager?.unregisterNetworkCallback(cb) } catch (_: Throwable) {}
+        }
+        networkCallback = null
         tripStudio.destroy()
         try { unregisterReceiver(otaDownloadReceiver) } catch (_: Throwable) {}
         pendingOtaUpdate?.file?.delete()
         pendingOtaUpdate = null
         pendingCsvContent = null
+        webView?.let { wv ->
+            try {
+                (wv.parent as? ViewGroup)?.removeView(wv)
+                wv.stopLoading()
+                wv.removeJavascriptInterface("AndroidBridge")
+                wv.removeJavascriptInterface("StudioBridge")
+                wv.webViewClient = WebViewClient()
+                wv.webChromeClient = null
+                wv.destroy()
+            } catch (_: Throwable) {}
+        }
+        webView = null
         try { printWebView?.destroy() } catch (_: Throwable) {}
         printWebView = null
     }
@@ -495,9 +524,9 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun getAppVersion(): String {
             return try {
-                packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1"
+                packageManager.getPackageInfo(packageName, 0).versionName ?: BuildConfig.VERSION_NAME
             } catch (_: Throwable) {
-                "1.1"
+                BuildConfig.VERSION_NAME
             }
         }
 
@@ -512,7 +541,7 @@ class MainActivity : Activity() {
                     pInfo.versionCode
                 }
             } catch (_: Throwable) {
-                7
+                BuildConfig.VERSION_CODE
             }
         }
 

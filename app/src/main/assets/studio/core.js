@@ -159,7 +159,7 @@
         return Object.assign({ id, kind, x, y, w, h, rotation: 0, opacity: 1, visible: true, locked: false, font: 'modern', fontSize: 32, color: '', align: 'left' }, extra || {});
     }
     function layout(state, data) {
-        const t = state.template, color = state.light && !['highway', 'stamp', 'cinematic'].includes(t) ? '#12212d' : '#f5f7fa';
+        const t = state.template, color = state.light && !['highway', 'cinematic'].includes(t) ? '#12212d' : '#f5f7fa';
         let route = [.12, .26, .76, .36], top = .70, cols = 2;
         if (t === 'racing') { route = [.08, .25, .51, .48]; top = .32; cols = 1; }
         if (t === 'ticket') { route = [.12, .29, .76, .26]; top = .65; }

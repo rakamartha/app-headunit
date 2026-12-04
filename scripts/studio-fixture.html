@@ -14,6 +14,7 @@ async function runStudioTests(){
  const hashes=new Set();for(const t of TripStudioCore.templates){tap('[data-template="'+t.id+'"]');await nextFrame();hashes.add(document.getElementById('ss-canvas').toDataURL())}
  assert(hashes.size===12,'All 12 designs render differently');
  tap('[data-template="racing"]');tap('[data-tab="stats"]');change('[data-stat="max"]',false);let state=await saved();assert(!state.elements.find(e=>e.field==='max').visible,'Statistics toggles persist');
+ assert(localStorage.getItem('panglink-trip-studio:draft:'+fixtureKey),'Draft persisted in localStorage for file:// WebView');
  tap('[data-tab="background"]');tap('[data-bg="gradient"]');change('[data-bind="background.color"]','#772255');state=await saved();assert(!state.elements.find(e=>e.field==='max').visible&&state.background.color==='#772255','Background preserves selected statistics');
  tap('[data-tab="sticker"]');document.getElementById('ss-custom-text').value='Custom test story';tap('[data-action="add-text"]');change('[data-bind="element.rotation"]','25');change('[data-bind="element.x"]','.2');state=await saved();const custom=state.elements.find(e=>e.text==='Custom test story');assert(custom&&custom.rotation===25,'Custom text, rotation and position');
  tap('[data-action="lock"]');state=await saved();assert(state.elements.find(e=>e.id===custom.id).locked,'Layer lock');tap('[data-action="lock"]');

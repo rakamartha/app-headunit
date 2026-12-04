@@ -1,0 +1,5 @@
+/* Local fonts keep poster typography identical offline and during export. */
+@font-face{font-family:StudioSpace;src:url('fonts/space-medium.ttf') format('truetype');font-style:normal;font-weight:500;font-display:block}
+@font-face{font-family:StudioSpace;src:url('fonts/space-bold.ttf') format('truetype');font-style:normal;font-weight:600 900;font-display:block}
+@font-face{font-family:StudioNunito;src:url('fonts/nunito-medium.ttf') format('truetype');font-style:normal;font-weight:500;font-display:block}
+@font-face{font-family:StudioNunito;src:url('fonts/nunito-bold.ttf') format('truetype');font-style:normal;font-weight:600 900;font-display:block}

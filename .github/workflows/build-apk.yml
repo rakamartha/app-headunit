@@ -51,6 +51,14 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
+      - name: Setup Node for asset regressions
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Trip Share Studio regressions
+        run: node scripts/test-studio.cjs
+
       - name: Validasi input rilis
         if: github.event_name == 'workflow_dispatch' && inputs.publish_release
         env:

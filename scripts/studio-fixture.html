@@ -1,0 +1,64 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio fixture</title><link rel="stylesheet" href="/studio/studio.css"><link rel="stylesheet" href="/studio/fonts.css"><style>body{margin:0;background:#080b10;color:white;font:14px system-ui}</style></head><body><script src="/studio/core.js"></script><script src="/studio/storage.js"></script><script src="/studio/renderer.js"></script><script src="/studio/editor.js"></script><script>
+// Explicit synthetic test fixture, isolated from the application vehicle database.
+const car={carId:'studio-test-car',vehicleName:'TEST VEHICLE · AGYA',pairingSecret:'not-for-design'};
+const trip={tripId:'studio-test-trip',dateIso:'2026-12-04',startTime:'08:10',endTime:'08:45',title:'Perjalanan pengujian',distanceKm:23.7,durationMinutes:35,maxSpeedKmh:87,avgSpeedKmh:40.6,fuelUsedL:1.4,route:[[-6.20,106.80],[-6.202,106.801],[-6.204,106.804],[-6.208,106.803],[-6.213,106.807],[-6.214,106.81],[-6.22,106.815],[-6.222,106.821],[-6.225,106.822],[-6.23,106.828]]};
+const fixtureKey=JSON.stringify([car.carId,trip.tripId]);
+const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const saved=async()=>{document.querySelector('[data-action="draft"]').click();await nextFrame();return (await TripStudioStorage.load(fixtureKey)).state};
+const tap=selector=>{const e=document.querySelector(selector);if(!e)throw Error('Missing UI: '+selector);e.click()};
+const change=(selector,value)=>{const e=document.querySelector(selector);if(!e)throw Error('Missing input: '+selector);if(e.type==='checkbox')e.checked=value;else e.value=value;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
+async function runStudioTests(){
+ const results=[];const assert=(ok,label)=>{if(!ok)throw Error(label);results.push(label)};
+ await TripShareStudio.close();await TripStudioStorage.remove(fixtureKey);await TripShareStudio.open(car,trip);await nextFrame();
+ assert(document.querySelectorAll('.ss-template').length===12,'12 live template previews');
+ const hashes=new Set();for(const t of TripStudioCore.templates){tap('[data-template="'+t.id+'"]');await nextFrame();hashes.add(document.getElementById('ss-canvas').toDataURL())}
+ assert(hashes.size===12,'All 12 designs render differently');
+ tap('[data-template="racing"]');tap('[data-tab="stats"]');change('[data-stat="max"]',false);let state=await saved();assert(!state.elements.find(e=>e.field==='max').visible,'Statistics toggles persist');
+ tap('[data-tab="background"]');tap('[data-bg="gradient"]');change('[data-bind="background.color"]','#772255');state=await saved();assert(!state.elements.find(e=>e.field==='max').visible&&state.background.color==='#772255','Background preserves selected statistics');
+ tap('[data-tab="sticker"]');document.getElementById('ss-custom-text').value='Custom test story';tap('[data-action="add-text"]');change('[data-bind="element.rotation"]','25');change('[data-bind="element.x"]','.2');state=await saved();const custom=state.elements.find(e=>e.text==='Custom test story');assert(custom&&custom.rotation===25,'Custom text, rotation and position');
+ tap('[data-action="lock"]');state=await saved();assert(state.elements.find(e=>e.id===custom.id).locked,'Layer lock');tap('[data-action="lock"]');
+ // Synthetic pointer input exercises the production gesture engine; capture alone requires hardware input.
+ const handle=document.getElementById('ss-handles'),originalCapture=handle.setPointerCapture;handle.setPointerCapture=()=>{};
+ const pointer=(type,id,x,y)=>{const rect=handle.getBoundingClientRect();handle.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:rect.left+x*rect.width,clientY:rect.top+y*rect.height,button:0,bubbles:true}))};
+ let moving=(await saved()).elements.find(e=>e.id===custom.id);const cx=moving.x+moving.w/2,cy=moving.y+moving.h/2;
+ pointer('pointerdown',1,cx,cy);pointer('pointermove',1,cx+.04,cy+.03);pointer('pointerup',1,cx+.04,cy+.03);state=await saved();let moved=state.elements.find(e=>e.id===custom.id);assert(Math.abs(moved.x-moving.x)>.01,'Pointer drag changes element position');
+ const beforePinch=TripStudioCore.clone(moved),px=moved.x+moved.w/2,py=moved.y+moved.h/2;
+ pointer('pointerdown',1,px-.04,py);pointer('pointerdown',2,px+.04,py);pointer('pointermove',2,px+.08,py+.025);pointer('pointerup',2,px+.08,py+.025);pointer('pointerup',1,px-.04,py);state=await saved();moved=state.elements.find(e=>e.id===custom.id);assert(moved.w>beforePinch.w&&moved.fontSize>beforePinch.fontSize,'Pinch scales element and typography');assert(moved.rotation!==beforePinch.rotation,'Two-pointer rotation');handle.setPointerCapture=originalCapture;
+ tap('[data-tab="crop"]');change('[data-bind="ratio"]','16:9');state=await saved();assert(state.ratio==='16:9','Canvas aspect ratio change');
+ tap('[data-action="undo"]');await nextFrame();state=await saved();assert(state.ratio==='9:16','Undo restores previous ratio');tap('[data-action="redo"]');await nextFrame();state=await saved();assert(state.ratio==='16:9','Redo restores aspect ratio');
+ tap('[data-tab="stats"]');tap('[data-tab="route"]');assert(document.querySelector('[data-route="heatmap"]').disabled,'Heatmap disabled without recorded GPS speed');tap('[data-route="neon"]');
+ tap('[data-tab="privacy"]');change('[data-bind="privacy.hideDate"]',true);change('[data-bind="privacy.hideEnds"]',true);change('[data-bind="privacy.noMap"]',true);state=await saved();assert(state.privacy.hideDate&&state.privacy.hideEnds&&state.privacy.noMap,'Privacy settings persist');
+ const data=TripStudioCore.tripData(car,trip), date=state.elements.find(e=>e.field==='date');assert(!TripStudioRenderer.visible(date,state),'Hidden date excluded from renderer');
+ assert(TripStudioCore.privateRoutes(data.segments,state.privacy).flat().length<data.segments.flat().length,'Endpoint privacy removes actual GPS points');
+ tap('[data-tab="background"]');change('[data-bind="mode"]','sticker');await nextFrame();state=await saved();const preview=document.getElementById('ss-canvas');assert(preview.getContext('2d').getImageData(0,0,1,1).data[3]===0,'Transparent sticker retains alpha');
+ const copy=document.createElement('canvas');copy.width=preview.width;copy.height=preview.height;TripStudioRenderer.render(copy,state,data,new TripStudioRenderer.Assets());assert(copy.toDataURL()===preview.toDataURL(),'Export renderer matches preview pixel-for-pixel');
+ for(const side of [1920,2560,3840]){const sz=TripStudioCore.size(state,side);copy.width=sz.w;copy.height=sz.h;TripStudioRenderer.render(copy,state,data,new TripStudioRenderer.Assets());const blob=await new Promise(r=>copy.toBlob(r,'image/png'));assert(blob&&blob.size>1000,'PNG export '+side+' px')}
+ copy.width=copy.height=1;
+ await TripShareStudio.close();await TripShareStudio.open(car,trip);await nextFrame();let reopened=await saved();assert(JSON.stringify(state)===JSON.stringify(reopened),'Draft survives editor close/reopen');
+ assert(!JSON.stringify(reopened).includes(car.pairingSecret),'Draft contains no pairing secret');
+ // Persist a real image blob to exercise photo/depth/crop without camera hardware.
+ const photo=document.createElement('canvas');photo.width=600;photo.height=900;const pc=photo.getContext('2d');pc.fillStyle='#2a5577';pc.fillRect(0,0,600,900);pc.fillStyle='#de415d';pc.fillRect(180,400,250,350);
+ const photoBlob=await new Promise(r=>photo.toBlob(r,'image/jpeg',.95)),photoId=await TripStudioStorage.image(photoBlob);
+ reopened.mode='poster';reopened.background.type='photo';reopened.background.photo=photoId;reopened.background.overlay=0;reopened.photoRatio=2/3;
+ reopened.depth={enabled:true,asset:'',polygon:[{x:.3,y:.445},{x:.72,y:.445},{x:.72,y:.834},{x:.3,y:.834}]};
+ const subject=reopened.elements.find(e=>e.kind==='subject');subject.visible=true;
+ await TripShareStudio.close();await TripStudioStorage.save(fixtureKey,reopened);await TripShareStudio.open(car,trip);await nextFrame();state=await saved();
+ const imageAssets=new TripStudioRenderer.Assets();await imageAssets.image(photoId);const out=document.createElement('canvas');out.width=540;out.height=960;
+ const full=TripStudioCore.clone(state);full.ratio='9:16';full.elements=[TripStudioCore.element('cover','text',.1,.3,.8,.6,{text:'MMMM\nMMMM\nMMMM',fontSize:200,color:'#00ff00'}),TripStudioCore.element('subject','subject',.5,.5,1,1,{visible:true})];
+ TripStudioRenderer.render(out,full,data,imageAssets);const depthHash=out.toDataURL();full.depth.enabled=false;TripStudioRenderer.render(out,full,data,imageAssets);assert(depthHash!==out.toDataURL(),'Manual subject layer occludes text using photo pixels');
+ tap('[data-tab="crop"]');change('[data-bind="ratio"]','9:16');change('[data-bind="background.zoom"]','1.8');change('[data-bind="background.rotation"]','20');change('[data-bind="background.x"]','.4');state=await saved();assert(state.background.zoom===1.8&&state.background.rotation===20,'Photo zoom, rotation and bounded crop');
+ tap('[data-tab="filter"]');tap('[data-filter="noir"]');change('[data-bind="background.blur"]','3');state=await saved();assert(state.background.saturation===0&&state.background.blur===3,'Photo filter and blur persist');
+ const previewPhoto=document.getElementById('ss-canvas');await nextFrame();out.width=previewPhoto.width;out.height=previewPhoto.height;TripStudioRenderer.render(out,state,data,imageAssets);assert(out.toDataURL()===previewPhoto.toDataURL(),'Photo/filter/depth export equals live preview');
+ // Exercise the actual editor export path, with only the Android I/O boundary replaced.
+ const transfers=[];let transfer,completion;const previousBridge=window.StudioBridge;
+ window.StudioBridge={beginImageExport:(mime,bytes)=>{transfer={mime,bytes,chunks:[]};transfers.push(transfer);return 'test-transfer'},appendImageExport:(id,chunk)=>{transfer.chunks.push(Uint8Array.from(atob(chunk),c=>c.charCodeAt(0)));return true},finishImageExport:(id,action,callback)=>{transfer.action=action;window.onTripStudioNative(callback,{ok:true});completion()},cancelImageExport:()=>{},haptic:()=>{},maxExportSide:()=>3840};
+ tap('[data-action="share"]');change('#ss-resolution','1920');change('#ss-format','jpeg');const exported=new Promise(r=>completion=r);tap('[data-action="export-share"]');await exported;await nextFrame();
+ assert(transfer.mime==='image/jpeg'&&transfer.action==='share','Native share export receives JPG');assert(transfer.chunks.reduce((n,c)=>n+c.length,0)===transfer.bytes,'Native transfer is byte-complete');
+ const jpg=await createImageBitmap(new Blob(transfer.chunks,{type:transfer.mime}));assert(jpg.width===1080&&jpg.height===1920,'JPG export has Full HD dimensions');jpg.close();
+ change('#ss-format','transparent');const pngDone=new Promise(r=>completion=r);tap('[data-action="export-save"]');await pngDone;await nextFrame();const png=await createImageBitmap(new Blob(transfer.chunks,{type:transfer.mime}));out.width=png.width;out.height=png.height;out.getContext('2d').drawImage(png,0,0);assert(out.getContext('2d').getImageData(0,0,1,1).data[3]===0&&transfer.action==='save','Gallery export receives transparent PNG');png.close();window.StudioBridge=previousBridge;out.width=out.height=1;photo.width=photo.height=1;
+ tap('[data-action="export-close"]');
+ tap('[data-tab="background"]');change('[data-bind="mode"]','poster');tap('[data-bg="builtin"]');tap('[data-tab="crop"]');change('[data-bind="ratio"]','9:16');tap('[data-template="racing"]');tap('[data-action="panel-close"]');
+ return {passed:results.length,results};
+}
+TripShareStudio.open(car,trip);
+</script></body></html>

@@ -45,6 +45,7 @@ class MainActivity : Activity() {
 
     private var webView: WebView? = null
     private var printWebView: WebView? = null
+    private lateinit var tripStudio: TripStudioBridge
     private var backNavigationPending = false
     private var connectivityManager: ConnectivityManager? = null
     private val REQ_EXPORT_CSV = 3001
@@ -94,6 +95,8 @@ class MainActivity : Activity() {
     // konstanta RECEIVER_* tidak tersedia untuk cabang Android 12 ke bawah.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        tripStudio = TripStudioBridge(this) { script -> webView?.evaluateJavascript(script, null) }
+        tripStudio.restoreState(savedInstanceState)
 
         try {
             requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -156,11 +159,13 @@ class MainActivity : Activity() {
                     if (request?.isForMainFrame == true && !UpdatePolicy.isTrustedAppPage(request.url.toString())) {
                         return WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(ByteArray(0)))
                     }
+                    request?.url?.toString()?.let { url -> tripStudio.intercept(url)?.let { return it } }
                     return super.shouldInterceptRequest(view, request)
                 }
             }
             wv.webChromeClient = WebChromeClient()
             wv.addJavascriptInterface(CompanionBridge(this), "AndroidBridge")
+            wv.addJavascriptInterface(tripStudio, "StudioBridge")
 
             container.addView(wv)
             webView = wv
@@ -261,6 +266,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        tripStudio.destroy()
         try { unregisterReceiver(otaDownloadReceiver) } catch (_: Throwable) {}
         pendingOtaUpdate?.file?.delete()
         pendingOtaUpdate = null
@@ -272,6 +278,7 @@ class MainActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (tripStudio.onActivityResult(requestCode, resultCode, data)) return
         if (requestCode == REQ_EXPORT_CSV) {
             val csv = pendingCsvContent
             pendingCsvContent = null
@@ -297,6 +304,16 @@ class MainActivity : Activity() {
                 }.start()
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        tripStudio.saveState(outState)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        tripStudio.onRequestPermissionsResult(requestCode, grantResults)
     }
 
     private fun pushOtaStatusToWeb(pct: Int, state: String, message: String) {

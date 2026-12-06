@@ -108,7 +108,7 @@ class MainActivity : Activity() {
         } catch (_: Throwable) {}
 
         val container = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#0d0d0d"))
+            setBackgroundColor(Color.parseColor("#090c11"))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -117,7 +117,7 @@ class MainActivity : Activity() {
 
         try {
             val wv = WebView(this)
-            wv.setBackgroundColor(Color.parseColor("#0d0d0d"))
+            wv.setBackgroundColor(Color.parseColor("#090c11"))
             wv.layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT

@@ -469,6 +469,108 @@
                 </div>
             </div>
 
+            <!-- KARTU TEKANAN & SUHU 4 BAN (SINKRON USB TPMS TERENKRIPSI DARI HEADUNIT) -->
+            <div class="mt-5 card-dark p-5 rounded-3xl border border-zinc-800 shadow-lg space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] tracking-widest text-[#38bdf8] font-extrabold uppercase">TPMS &bull; TEKANAN 4 BAN</div>
+                        <div id="hp-tpms-subtitle" class="text-[11px] font-bold text-zinc-400 mt-0.5 truncate">Menunggu data ban terakhir dari Headunit</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="hp-tpms-unit-btn" type="button" onclick="cycleHpTpmsUnit()" class="px-2 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-[10px] font-mono-tech font-extrabold text-[#38bdf8]">PSI</button>
+                        <span id="hp-tpms-status-badge" class="px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-[10px] font-mono-tech font-extrabold text-zinc-400">SIAGA</span>
+                    </div>
+                </div>
+
+                <!-- Visual 3 Kolom: FL/RL | Siluet Mobil EV Top-Down | FR/RR -->
+                <div class="grid grid-cols-[1fr_72px_1fr] gap-2.5 items-center">
+                    <div class="space-y-2.5">
+                        <div id="hp-tpms-card-fl" class="trip-box rounded-2xl p-3 space-y-1 transition">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9px] tracking-wider font-extrabold text-zinc-400">FL &bull; DPN KIRI</span>
+                                <span id="hp-tpms-badge-fl" class="text-[8.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">--</span>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-1">
+                                <div class="flex items-baseline gap-1">
+                                    <span id="hp-tpms-val-fl" class="font-mono-tech text-2xl font-black text-white leading-none">--</span>
+                                    <span class="hp-tpms-unit-lbl text-[9px] font-extrabold text-zinc-400">PSI</span>
+                                </div>
+                                <span id="hp-tpms-temp-fl" class="font-mono-tech text-xs font-extrabold text-[#38bdf8]">--°C</span>
+                            </div>
+                            <div id="hp-tpms-bat-fl" class="text-[9px] font-bold text-zinc-500">Baterai: --</div>
+                        </div>
+
+                        <div id="hp-tpms-card-rl" class="trip-box rounded-2xl p-3 space-y-1 transition">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9px] tracking-wider font-extrabold text-zinc-400">RL &bull; BLK KIRI</span>
+                                <span id="hp-tpms-badge-rl" class="text-[8.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">--</span>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-1">
+                                <div class="flex items-baseline gap-1">
+                                    <span id="hp-tpms-val-rl" class="font-mono-tech text-2xl font-black text-white leading-none">--</span>
+                                    <span class="hp-tpms-unit-lbl text-[9px] font-extrabold text-zinc-400">PSI</span>
+                                </div>
+                                <span id="hp-tpms-temp-rl" class="font-mono-tech text-xs font-extrabold text-[#38bdf8]">--°C</span>
+                            </div>
+                            <div id="hp-tpms-bat-rl" class="text-[9px] font-bold text-zinc-500">Baterai: --</div>
+                        </div>
+                    </div>
+
+                    <!-- Siluet EV Top-Down Tengah -->
+                    <div class="flex items-center justify-center">
+                        <svg viewBox="0 0 110 210" class="w-[70px] h-[156px]" aria-label="Status 4 ban mobil">
+                            <rect id="hp-wheel-fl" x="4" y="34" width="14" height="38" rx="5" fill="#475569"/>
+                            <rect id="hp-wheel-fr" x="92" y="34" width="14" height="38" rx="5" fill="#475569"/>
+                            <rect id="hp-wheel-rl" x="4" y="136" width="14" height="38" rx="5" fill="#475569"/>
+                            <rect id="hp-wheel-rr" x="92" y="136" width="14" height="38" rx="5" fill="#475569"/>
+                            <line x1="18" y1="53" x2="92" y2="53" stroke="rgba(148,163,184,0.3)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                            <line x1="18" y1="155" x2="92" y2="155" stroke="rgba(148,163,184,0.3)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                            <path d="M 31 18 Q 55 6 79 18 Q 89 40 88 104 Q 89 170 80 190 Q 55 202 30 190 Q 21 170 22 104 Q 21 40 31 18 Z" fill="rgba(148,163,184,0.12)" stroke="rgba(148,163,184,0.48)" stroke-width="1.6"/>
+                            <path d="M 36 52 Q 55 44 74 52 L 70 84 Q 55 79 40 84 Z" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.42)" stroke-width="1.2"/>
+                            <rect x="39" y="88" width="32" height="58" rx="9" fill="rgba(9,12,17,0.55)" stroke="rgba(148,163,184,0.28)" stroke-width="1.2"/>
+                            <rect x="35" y="186" width="40" height="3.5" rx="1.75" fill="#ef4444"/>
+                        </svg>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div id="hp-tpms-card-fr" class="trip-box rounded-2xl p-3 space-y-1 transition">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9px] tracking-wider font-extrabold text-zinc-400">FR &bull; DPN KANAN</span>
+                                <span id="hp-tpms-badge-fr" class="text-[8.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">--</span>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-1">
+                                <div class="flex items-baseline gap-1">
+                                    <span id="hp-tpms-val-fr" class="font-mono-tech text-2xl font-black text-white leading-none">--</span>
+                                    <span class="hp-tpms-unit-lbl text-[9px] font-extrabold text-zinc-400">PSI</span>
+                                </div>
+                                <span id="hp-tpms-temp-fr" class="font-mono-tech text-xs font-extrabold text-[#38bdf8]">--°C</span>
+                            </div>
+                            <div id="hp-tpms-bat-fr" class="text-[9px] font-bold text-zinc-500">Baterai: --</div>
+                        </div>
+
+                        <div id="hp-tpms-card-rr" class="trip-box rounded-2xl p-3 space-y-1 transition">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9px] tracking-wider font-extrabold text-zinc-400">RR &bull; BLK KANAN</span>
+                                <span id="hp-tpms-badge-rr" class="text-[8.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">--</span>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-1">
+                                <div class="flex items-baseline gap-1">
+                                    <span id="hp-tpms-val-rr" class="font-mono-tech text-2xl font-black text-white leading-none">--</span>
+                                    <span class="hp-tpms-unit-lbl text-[9px] font-extrabold text-zinc-400">PSI</span>
+                                </div>
+                                <span id="hp-tpms-temp-rr" class="font-mono-tech text-xs font-extrabold text-[#38bdf8]">--°C</span>
+                            </div>
+                            <div id="hp-tpms-bat-rr" class="text-[9px] font-bold text-zinc-500">Baterai: --</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="hp-tpms-footer-box" class="bg-zinc-900/70 px-3.5 py-2 rounded-xl border border-zinc-800 flex items-center justify-between gap-2 text-[10px]">
+                    <span id="hp-tpms-limits" class="font-mono-tech text-zinc-400 font-bold truncate">Batas: 28–42 PSI &bull; Suhu &gt; 65°C</span>
+                    <span id="hp-tpms-summary-txt" class="font-extrabold text-zinc-500 shrink-0">Belum tersinkron</span>
+                </div>
+            </div>
+
             <!-- KARTU LOKASI PARKIR TERAKHIR DENGAN TAMPILAN PETA INTERAKTIF (POIN 2) -->
             <div class="mt-5 card-dark rounded-3xl overflow-hidden border border-zinc-800 shadow-lg">
                 <div class="p-4 flex items-center justify-between border-b border-zinc-800/80">
@@ -1033,6 +1135,7 @@
                 totalMonthlyFuelLiters: 0.0,
                 totalMonthlyFuelCostRp: 0,
                 obdHealth: null,
+                tpmsHealth: null,
                 lastLat: null,
                 lastLng: null,
                 updatedAt: null,
@@ -2031,6 +2134,8 @@
                 }
             }
 
+            renderHpTpmsCard(car);
+
             // Peta Lokasi Parkir Terakhir
             if (car.lastLat && car.lastLng) {
                 document.getElementById('hp-parking-loc').innerText = `${car.vehicleName} • GPS: ${Number(car.lastLat).toFixed(5)}, ${Number(car.lastLng).toFixed(5)}`;
@@ -2189,6 +2294,10 @@
                     dtcCount: Math.max(0, parseInt(data.obdHealth.dtcCount || 0, 10) || 0)
                 };
             }
+            if (data.tpmsHealth && typeof data.tpmsHealth === 'object') {
+                const sanitizedTpms = sanitizeIncomingTpmsHealth(data.tpmsHealth);
+                if (sanitizedTpms) car.tpmsHealth = sanitizedTpms;
+            }
             car.lastLat = data.lastLat ?? car.lastLat;
             car.lastLng = data.lastLng ?? car.lastLng;
             car.updatedAt = data.updatedAt || Date.now();
@@ -2204,6 +2313,182 @@
             renderActiveVehicleUI();
             document.getElementById('net-text').innerText = 'Tersinkron: ' + car.vehicleName + ' (' + formatKmDisplay(car.totalMonthlyKm) + ' KM)';
         }
+
+        // =========================================================================
+        // MODUL KARTU TPMS 4 BAN (TERENKRIPSI DARI PANGDASH HEADUNIT)
+        // =========================================================================
+        const HP_TPMS_KEYS = ['fl', 'fr', 'rl', 'rr'];
+        let hpTpmsUnitOverride = localStorage.getItem('gc_hp_tpms_unit_v1') || '';
+
+        function sanitizeIncomingTpmsHealth(raw) {
+            if (!raw || typeof raw !== 'object' || !raw.t || typeof raw.t !== 'object') return null;
+            const unit = ['PSI', 'Bar', 'kPa'].includes(raw.u) ? raw.u : 'PSI';
+            const minPsi = Number.isFinite(Number(raw.min)) ? Math.max(15, Math.min(45, Math.round(Number(raw.min)))) : 28;
+            const maxPsi = Number.isFinite(Number(raw.max)) ? Math.max(minPsi + 4, Math.min(80, Math.round(Number(raw.max)))) : 42;
+            const maxTempC = Number.isFinite(Number(raw.tMax)) ? Math.max(45, Math.min(90, Math.round(Number(raw.tMax)))) : 65;
+            const ts = Number.isFinite(Number(raw.ts)) && Number(raw.ts) > 0 ? Number(raw.ts) : Date.now();
+            const tClean = {};
+            let hasAny = false;
+            for (const k of HP_TPMS_KEYS) {
+                const src = raw.t[k];
+                if (!src || typeof src !== 'object') continue;
+                const pNum = Number(src.p);
+                if (!Number.isFinite(pNum) || pNum < 0 || pNum > 150) continue;
+                const cNum = src.c !== null && src.c !== undefined ? Number(src.c) : null;
+                const flags = Number.isFinite(Number(src.f)) ? (Number(src.f) & 0x1F) : 0;
+                tClean[k] = {
+                    p: Math.round(pNum * 10) / 10,
+                    c: (cNum !== null && Number.isFinite(cNum) && cNum >= -40 && cNum <= 150) ? Math.round(cNum) : null,
+                    f: flags
+                };
+                hasAny = true;
+            }
+            if (!hasAny) return null;
+            return { u: unit, min: minPsi, max: maxPsi, tMax: maxTempC, ts: ts, t: tClean };
+        }
+
+        function formatHpTpmsPressure(psiVal, unit) {
+            if (psiVal === null || psiVal === undefined || !Number.isFinite(Number(psiVal))) return '--';
+            const psi = Number(psiVal);
+            if (unit === 'Bar') return (psi * 0.0689476).toFixed(1).replace('.', ',');
+            if (unit === 'kPa') return String(Math.round(psi * 6.89476));
+            return String(Math.round(psi));
+        }
+
+        function evaluateHpTpmsTire(tire, minPsi, maxPsi, maxTempC) {
+            if (!tire || !Number.isFinite(Number(tire.p))) return { level: 'idle', label: '--' };
+            const p = Number(tire.p);
+            const c = tire.c !== null && tire.c !== undefined ? Number(tire.c) : null;
+            const f = Number(tire.f || 0);
+            if ((f & 4) !== 0) return { level: 'alert', label: 'BOCOR!' };
+            if ((f & 16) !== 0 || p < minPsi) return { level: 'alert', label: 'KEMPES!' };
+            if ((f & 8) !== 0 || p > maxPsi) return { level: 'alert', label: 'KERAS!' };
+            if (c !== null && c >= maxTempC) return { level: 'alert', label: 'PANAS!' };
+            if ((f & 2) !== 0) return { level: 'warn', label: 'NO SIG' };
+            if ((f & 1) !== 0) return { level: 'warn', label: 'BAT LEMAH' };
+            return { level: 'ok', label: 'OK' };
+        }
+
+        function cycleHpTpmsUnit() {
+            const car = vehiclesMap[activeCarCode];
+            const cur = hpTpmsUnitOverride || (car && car.tpmsHealth && car.tpmsHealth.u) || 'PSI';
+            const order = ['PSI', 'Bar', 'kPa'];
+            hpTpmsUnitOverride = order[(order.indexOf(cur) + 1) % order.length];
+            try { localStorage.setItem('gc_hp_tpms_unit_v1', hpTpmsUnitOverride); } catch (_e) {}
+            if (car) renderHpTpmsCard(car);
+        }
+
+        function renderHpTpmsCard(car) {
+            const tpms = (car && car.tpmsHealth && car.tpmsHealth.t) ? car.tpmsHealth : null;
+            const unit = hpTpmsUnitOverride || (tpms && tpms.u) || 'PSI';
+            const minPsi = tpms ? Number(tpms.min || 28) : 28;
+            const maxPsi = tpms ? Number(tpms.max || 42) : 42;
+            const maxTempC = tpms ? Number(tpms.tMax || 65) : 65;
+
+            const unitBtn = document.getElementById('hp-tpms-unit-btn');
+            if (unitBtn) unitBtn.innerText = unit;
+            if (document.querySelectorAll) {
+                document.querySelectorAll('.hp-tpms-unit-lbl').forEach(el => { el.innerText = unit; });
+            }
+
+            let anyData = false;
+            let anyAlert = false;
+            let anyWarn = false;
+            let firstIssue = '';
+
+            for (const k of HP_TPMS_KEYS) {
+                const tire = tpms ? tpms.t[k] : null;
+                const ev = evaluateHpTpmsTire(tire, minPsi, maxPsi, maxTempC);
+                if (tire) anyData = true;
+                if (ev.level === 'alert') {
+                    anyAlert = true;
+                    if (!firstIssue) firstIssue = k.toUpperCase() + ' ' + ev.label;
+                } else if (ev.level === 'warn') {
+                    anyWarn = true;
+                    if (!firstIssue) firstIssue = k.toUpperCase() + ' ' + ev.label;
+                }
+
+                const card = document.getElementById('hp-tpms-card-' + k);
+                const valEl = document.getElementById('hp-tpms-val-' + k);
+                const tempEl = document.getElementById('hp-tpms-temp-' + k);
+                const batEl = document.getElementById('hp-tpms-bat-' + k);
+                const badgeEl = document.getElementById('hp-tpms-badge-' + k);
+                const wheelEl = document.getElementById('hp-wheel-' + k);
+
+                if (valEl) {
+                    valEl.innerText = tire ? formatHpTpmsPressure(tire.p, unit) : '--';
+                    valEl.className = 'font-mono-tech text-2xl font-black leading-none ' + (
+                        ev.level === 'alert' ? 'text-red-400' : ev.level === 'warn' ? 'text-amber-300' : tire ? 'text-white' : 'text-zinc-500'
+                    );
+                }
+                if (tempEl) tempEl.innerText = (tire && tire.c !== null && tire.c !== undefined) ? (tire.c + '°C') : '--°C';
+                if (batEl) {
+                    const lowBat = tire && ((Number(tire.f || 0) & 1) !== 0);
+                    batEl.innerText = !tire ? 'Baterai: --' : (lowBat ? 'Baterai: Lemah!' : 'Baterai: Baik');
+                    batEl.className = 'text-[9px] font-bold ' + (lowBat ? 'text-amber-300' : 'text-zinc-500');
+                }
+                if (badgeEl) {
+                    badgeEl.innerText = ev.label;
+                    badgeEl.className = 'text-[8.5px] font-extrabold px-1.5 py-0.5 rounded-full ' + (
+                        ev.level === 'alert' ? 'bg-red-500/25 text-red-300'
+                        : ev.level === 'warn' ? 'bg-amber-500/25 text-amber-300'
+                        : ev.level === 'ok' ? 'bg-emerald-500/20 text-emerald-300'
+                        : 'bg-zinc-800 text-zinc-400'
+                    );
+                }
+                if (card) {
+                    card.style.borderColor = ev.level === 'alert' ? 'rgba(239,68,68,0.65)'
+                        : ev.level === 'warn' ? 'rgba(245,158,11,0.55)' : '';
+                }
+                if (wheelEl && wheelEl.setAttribute) {
+                    wheelEl.setAttribute('fill',
+                        ev.level === 'alert' ? '#ef4444'
+                        : ev.level === 'warn' ? '#f59e0b'
+                        : ev.level === 'ok' ? '#10b981' : '#475569'
+                    );
+                }
+            }
+
+            const subEl = document.getElementById('hp-tpms-subtitle');
+            const badgeTop = document.getElementById('hp-tpms-status-badge');
+            const limEl = document.getElementById('hp-tpms-limits');
+            const sumEl = document.getElementById('hp-tpms-summary-txt');
+
+            if (limEl) {
+                limEl.innerText = 'Batas: ' + formatHpTpmsPressure(minPsi, unit) + '–' + formatHpTpmsPressure(maxPsi, unit) + ' ' + unit + ' \u2022 Suhu > ' + maxTempC + '°C';
+            }
+            if (anyData && tpms) {
+                const timeStr = tpms.ts ? new Date(tpms.ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+                if (subEl) subEl.innerText = timeStr ? ('Update terakhir pukul ' + timeStr + ' dari Headunit') : 'Data terakhir tersinkron dari Headunit';
+                if (anyAlert) {
+                    if (badgeTop) {
+                        badgeTop.innerText = 'CEK BAN!';
+                        badgeTop.className = 'px-2.5 py-1 rounded-full bg-red-500/25 border border-red-400/60 text-[10px] font-mono-tech font-extrabold text-red-300';
+                    }
+                    if (sumEl) { sumEl.innerText = firstIssue; sumEl.className = 'font-extrabold text-red-400 shrink-0'; }
+                } else if (anyWarn) {
+                    if (badgeTop) {
+                        badgeTop.innerText = 'PERHATIAN';
+                        badgeTop.className = 'px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-mono-tech font-extrabold text-amber-300';
+                    }
+                    if (sumEl) { sumEl.innerText = firstIssue; sumEl.className = 'font-extrabold text-amber-300 shrink-0'; }
+                } else {
+                    if (badgeTop) {
+                        badgeTop.innerText = '4 BAN AMAN';
+                        badgeTop.className = 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-mono-tech font-extrabold text-emerald-300';
+                    }
+                    if (sumEl) { sumEl.innerText = 'Semua ban normal'; sumEl.className = 'font-extrabold text-emerald-400 shrink-0'; }
+                }
+            } else {
+                if (subEl) subEl.innerText = 'Menunggu data ban terakhir dari Headunit';
+                if (badgeTop) {
+                    badgeTop.innerText = 'MENUNGGU TPMS';
+                    badgeTop.className = 'px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-[10px] font-mono-tech font-extrabold text-zinc-400';
+                }
+                if (sumEl) { sumEl.innerText = 'Belum tersinkron'; sumEl.className = 'font-extrabold text-zinc-500 shrink-0'; }
+            }
+        }
+        // Akhir Modul Kartu TPMS 4 Ban
 
         function applyIncomingService(payload, session) {
             if (!payload || !Array.isArray(payload.components) || !session) return;

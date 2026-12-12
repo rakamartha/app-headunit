@@ -134,6 +134,7 @@ jobs:
           chmod +x gradlew
           node scripts/test-ota.cjs
           node scripts/test-tpms-sync.cjs
+          node scripts/test-fuel-log.cjs
           # Kebijakan URL/checksum dan lint wajib lolos sebelum artifact/rilis dibuat.
           # shellcheck disable=SC2086
           ./gradlew :app:testDebugUnitTest :app:lintDebug $GRADLE_ARGS --stacktrace

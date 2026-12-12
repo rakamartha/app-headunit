@@ -469,6 +469,82 @@
                 </div>
             </div>
 
+            <!-- KARTU CATATAN BBM REAL & REKAP BULANAN HINGGA TAHUNAN -->
+            <div class="mt-5 card-dark p-5 rounded-3xl border border-zinc-800 shadow-lg space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] tracking-widest text-emerald-400 font-extrabold uppercase">CATATAN BBM REAL &amp; REKAP</div>
+                        <div class="text-xs font-bold text-zinc-400 mt-0.5 truncate">Pengeluaran bensin aktual per bulan &amp; tahun</div>
+                    </div>
+                    <button id="btn-open-fuel-quick" type="button" onclick="openFuelQuickModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 text-black text-[11px] font-extrabold tracking-wide shadow-[0_4px_16px_rgba(16,185,129,0.3)] inline-flex items-center gap-1">
+                        <span>+ Isi BBM</span>
+                    </button>
+                </div>
+
+                <!-- Switcher Bulanan / Tahunan & Navigator Periode -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+                        <button id="fl-tab-month" type="button" onclick="setFuelRecapMode('MONTH')" class="px-3 py-1.5 rounded-lg bg-[#38bdf8] text-black text-[10px] font-extrabold tracking-wider transition">BULANAN</button>
+                        <button id="fl-tab-year" type="button" onclick="setFuelRecapMode('YEAR')" class="px-3 py-1.5 rounded-lg text-zinc-400 text-[10px] font-extrabold tracking-wider transition">TAHUNAN</button>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-zinc-900 px-2 py-1 rounded-xl border border-zinc-800">
+                        <button id="fl-nav-prev" type="button" onclick="stepFuelRecapPeriod(-1)" aria-label="Periode sebelumnya" class="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-200 text-xs font-black flex items-center justify-center">&lsaquo;</button>
+                        <span id="fl-period-label" class="font-mono-tech text-[11px] font-extrabold text-white min-w-[74px] text-center">DES 2026</span>
+                        <button id="fl-nav-next" type="button" onclick="stepFuelRecapPeriod(1)" aria-label="Periode berikutnya" class="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-200 text-xs font-black flex items-center justify-center">&rsaquo;</button>
+                    </div>
+                </div>
+
+                <!-- 4 Metrik Ringkasan BBM Real -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-zinc-900/70 p-3.5 rounded-2xl border border-emerald-500/25">
+                        <div class="text-[9px] tracking-widest text-zinc-500 font-extrabold">PENGELUARAN REAL</div>
+                        <div id="fl-sum-rp" class="font-mono-tech text-lg font-black text-emerald-300 mt-1">Rp 0</div>
+                        <div id="fl-sum-count" class="font-mono-tech text-[10px] text-zinc-400 mt-0.5">0&times; pengisian</div>
+                    </div>
+                    <div class="bg-zinc-900/70 p-3.5 rounded-2xl border border-amber-500/25">
+                        <div class="text-[9px] tracking-widest text-zinc-500 font-extrabold">TOTAL LITER REAL</div>
+                        <div id="fl-sum-liters" class="font-mono-tech text-lg font-black text-amber-300 mt-1">0,0 L</div>
+                        <div id="fl-sum-avgprice" class="font-mono-tech text-[10px] text-zinc-400 mt-0.5">Rata-rata Rp 0/L</div>
+                    </div>
+                    <div class="bg-zinc-900/70 p-3.5 rounded-2xl border border-[#38bdf8]/25">
+                        <div class="text-[9px] tracking-widest text-zinc-500 font-extrabold">KONSUMSI REAL</div>
+                        <div id="fl-sum-kml" class="font-mono-tech text-lg font-black text-[#38bdf8] mt-1">-- km/L</div>
+                        <div id="fl-sum-kml-sub" class="font-mono-tech text-[10px] text-zinc-400 mt-0.5">Butuh 2&times; Full Tank</div>
+                    </div>
+                    <div class="bg-zinc-900/70 p-3.5 rounded-2xl border border-zinc-800">
+                        <div class="text-[9px] tracking-widest text-zinc-500 font-extrabold">BIAYA / KM &amp; BANDING</div>
+                        <div id="fl-sum-rpkm" class="font-mono-tech text-lg font-black text-white mt-1">Rp 0/km</div>
+                        <div id="fl-sum-compare" class="font-mono-tech text-[10px] text-zinc-400 mt-0.5 truncate">Belum ada data</div>
+                    </div>
+                </div>
+
+                <!-- Proporsi Jenis BBM -->
+                <div id="fl-type-breakdown" class="hidden bg-zinc-900/60 px-3.5 py-2 rounded-xl border border-zinc-800 text-[10px] font-mono-tech text-zinc-300 font-bold"></div>
+
+                <!-- Grafik 12 Bulan & Rincian Per Bulan (Khusus Mode Tahunan) -->
+                <div id="fl-yearly-section" class="hidden space-y-3 bg-zinc-900/60 p-3.5 rounded-2xl border border-zinc-800">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] tracking-widest text-[#38bdf8] font-extrabold uppercase">GRAFIK 12 BULAN (KETUK BULAN)</span>
+                        <span id="fl-yearly-peak" class="font-mono-tech text-[10px] font-bold text-amber-300">Puncak: --</span>
+                    </div>
+                    <div id="fl-yearly-bars" class="h-28 flex items-end gap-1 pt-4"></div>
+                    <div id="fl-yearly-labels" class="flex items-center gap-1 text-[9px] font-mono-tech text-zinc-500"></div>
+                    <div id="fl-yearly-month-list" class="space-y-1.5 pt-2 border-t border-zinc-800/80"></div>
+                </div>
+
+                <!-- Riwayat Pengisian -->
+                <div class="space-y-2.5 pt-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="fl-history-title" class="text-[10px] tracking-widest text-zinc-400 font-extrabold uppercase">RIWAYAT PENGISIAN (0)</span>
+                        <div class="flex items-center gap-1.5">
+                            <button id="fl-history-toggle-btn" type="button" onclick="toggleFuelHistoryExpanded()" class="hidden px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[10px] font-extrabold text-zinc-300">Lihat Semua</button>
+                            <button type="button" onclick="shareFuelRecap()" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[10px] font-extrabold text-[#38bdf8]">Bagikan Rekap</button>
+                        </div>
+                    </div>
+                    <div id="fl-history-list" class="space-y-2"></div>
+                </div>
+            </div>
+
             <!-- KARTU TEKANAN & SUHU 4 BAN (SINKRON USB TPMS TERENKRIPSI DARI HEADUNIT) -->
             <div class="mt-5 card-dark p-5 rounded-3xl border border-zinc-800 shadow-lg space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
@@ -936,6 +1012,89 @@
         </div>
     </div>
 
+    <!-- ======================= MODAL INPUT CEPAT PENGISIAN BBM REAL ======================= -->
+    <div id="fuel-quick-modal" class="hidden-tab fixed inset-0 z-[65] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="card-dark w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl p-5 border border-zinc-700 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <div>
+                    <div class="text-[10px] tracking-widest text-emerald-400 font-extrabold uppercase">INPUT CEPAT SPBU</div>
+                    <h3 id="fl-modal-title" class="text-lg font-black text-white mt-0.5">Catat Pengisian BBM</h3>
+                </div>
+                <button type="button" onclick="closeFuelQuickModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-400 flex items-center justify-center">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <!-- 1. Pilih Jenis BBM (1-Tap) -->
+            <div class="space-y-1.5">
+                <div class="text-[10px] tracking-widest text-zinc-400 font-extrabold uppercase">1. JENIS BBM</div>
+                <div id="fl-fuel-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- 2. Nominal Cepat 1-Tap -->
+            <div class="space-y-1.5">
+                <div class="text-[10px] tracking-widest text-zinc-400 font-extrabold uppercase">2. NOMINAL CEPAT (RP)</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="applyFuelQuickNominal(50000)" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-mono-tech font-extrabold text-amber-300">50 rb</button>
+                    <button type="button" onclick="applyFuelQuickNominal(100000)" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-mono-tech font-extrabold text-amber-300">100 rb</button>
+                    <button type="button" onclick="applyFuelQuickNominal(150000)" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-mono-tech font-extrabold text-amber-300">150 rb</button>
+                    <button type="button" onclick="applyFuelQuickNominal(200000)" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-mono-tech font-extrabold text-amber-300">200 rb</button>
+                    <button type="button" onclick="applyFuelQuickNominal(300000)" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-mono-tech font-extrabold text-amber-300">300 rb</button>
+                    <button type="button" onclick="applyFuelQuickNominal(500000)" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-mono-tech font-extrabold text-amber-300">500 rb</button>
+                </div>
+            </div>
+
+            <!-- 3. Total Bayar, Liter & Harga/L (Hitung Otomatis Dua Arah) -->
+            <div class="grid grid-cols-3 gap-2">
+                <div>
+                    <label for="fl-in-total-rp" class="text-[10px] text-zinc-400 font-extrabold block mb-1">TOTAL (RP)</label>
+                    <input id="fl-in-total-rp" type="number" inputmode="numeric" min="1000" step="1000" placeholder="200000" oninput="onFuelQuickTotalInput()" class="w-full px-2.5 py-2.5 rounded-xl bg-black border border-emerald-500/50 text-emerald-300 font-mono-tech font-black text-sm focus:outline-none focus:border-emerald-400">
+                </div>
+                <div>
+                    <label for="fl-in-liters" class="text-[10px] text-zinc-400 font-extrabold block mb-1">LITER (L)</label>
+                    <input id="fl-in-liters" type="number" inputmode="decimal" min="0.1" step="0.01" placeholder="20.00" oninput="onFuelQuickLitersInput()" class="w-full px-2.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-amber-300 font-mono-tech font-black text-sm focus:outline-none focus:border-[#38bdf8]">
+                </div>
+                <div>
+                    <label for="fl-in-price" class="text-[10px] text-zinc-400 font-extrabold block mb-1">HARGA / L</label>
+                    <input id="fl-in-price" type="number" inputmode="numeric" min="1000" step="100" placeholder="10000" oninput="onFuelQuickPriceInput()" class="w-full px-2.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-white font-mono-tech font-bold text-sm focus:outline-none focus:border-[#38bdf8]">
+                </div>
+            </div>
+            <div id="fl-in-preview" class="bg-zinc-900/70 px-3 py-2 rounded-xl border border-zinc-800 font-mono-tech text-[11px] text-zinc-300 text-center">Isi nominal Rp atau jumlah liter</div>
+
+            <!-- 4. Odometer & Tanggal -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label for="fl-in-odo" class="text-[10px] text-zinc-400 font-extrabold block mb-1">ODOMETER (KM)</label>
+                    <input id="fl-in-odo" type="number" inputmode="numeric" min="0" step="1" placeholder="0" class="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-white font-mono-tech font-extrabold text-sm focus:outline-none focus:border-[#38bdf8]">
+                    <div id="fl-in-odo-hint" class="text-[9.5px] text-zinc-500 mt-1">Otomatis dari Headunit</div>
+                </div>
+                <div>
+                    <label for="fl-in-date" class="text-[10px] text-zinc-400 font-extrabold block mb-1">TANGGAL ISI</label>
+                    <input id="fl-in-date" type="date" class="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-white font-mono-tech font-bold text-xs focus:outline-none focus:border-[#38bdf8]">
+                </div>
+            </div>
+
+            <!-- 5. Status Full Tank & Catatan -->
+            <label class="flex items-center justify-between gap-3 bg-zinc-900/70 px-3.5 py-2.5 rounded-xl border border-zinc-800 cursor-pointer">
+                <div>
+                    <div class="text-xs font-extrabold text-white">Isi Penuh (Full Tank)</div>
+                    <div class="text-[10px] text-zinc-400">Aktifkan agar km/L real (Full-to-Full) terhitung akurat</div>
+                </div>
+                <input id="fl-in-full" type="checkbox" checked class="w-5 h-5 accent-emerald-500 shrink-0">
+            </label>
+
+            <div>
+                <label for="fl-in-note" class="text-[10px] text-zinc-400 font-extrabold block mb-1">CATATAN / SPBU (OPSIONAL)</label>
+                <input id="fl-in-note" type="text" maxlength="80" placeholder="Mis. SPBU Pertamina / Barcode MyPertamina" class="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-white text-xs font-bold focus:outline-none focus:border-[#38bdf8]">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="closeFuelQuickModal()" class="py-3 rounded-2xl bg-zinc-800 text-zinc-300 text-xs font-extrabold">Batal</button>
+                <button id="fl-modal-save-btn" type="button" onclick="saveFuelQuickEntry()" class="py-3 rounded-2xl bg-emerald-500 text-black text-xs font-black tracking-wide shadow-[0_4px_16px_rgba(16,185,129,0.3)]">Simpan Pengisian</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ======================= MODAL PEMBARUAN APLIKASI PANGLINK ======================= -->
     <div id="ota-update-modal" class="hidden-tab fixed inset-0 z-[60] bg-black/85 backdrop-blur-md flex items-center justify-center p-5">
         <div class="card-dark w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-6 border border-zinc-700 shadow-2xl space-y-4">
@@ -1136,6 +1295,7 @@
                 totalMonthlyFuelCostRp: 0,
                 obdHealth: null,
                 tpmsHealth: null,
+                fuelLogs: [],
                 lastLat: null,
                 lastLng: null,
                 updatedAt: null,
@@ -1154,6 +1314,7 @@
             for (const c of codes) {
                 const car = vehiclesMap[c];
                 if (!Array.isArray(car.tripHistory)) car.tripHistory = [];
+                if (!Array.isArray(car.fuelLogs)) car.fuelLogs = [];
                 if (!car.carId) car.carId = c;
                 if (!car.pairingCode) car.pairingCode = c;
                 if (!Array.isArray(car.serviceComponents) || car.serviceComponents.length === 0) {
@@ -2001,6 +2162,7 @@
             if (!vehiclesMap[code]) return;
             activeCarCode = code;
             selectedServiceCompId = null;
+            if (typeof fuelHistoryExpanded !== 'undefined') fuelHistoryExpanded = false;
             const detailView = document.getElementById('srv-detail-view');
             const dashView = document.getElementById('srv-dashboard-view');
             if (detailView) detailView.classList.add('hidden');
@@ -2135,6 +2297,9 @@
             }
 
             renderHpTpmsCard(car);
+            if (typeof renderFuelLogCard === 'function') {
+                renderFuelLogCard(car, rekapMonthKey, rekapKm, fuelCostMonth, fuelLitersMonth);
+            }
 
             // Peta Lokasi Parkir Terakhir
             if (car.lastLat && car.lastLng) {
@@ -2302,6 +2467,7 @@
             car.lastLng = data.lastLng ?? car.lastLng;
             car.updatedAt = data.updatedAt || Date.now();
             car.tripHistory = mergedHistory;
+            if (!Array.isArray(car.fuelLogs)) car.fuelLogs = [];
             if (!Array.isArray(car.serviceComponents)) car.serviceComponents = [];
 
             vehiclesMap[carId] = car;
@@ -2489,6 +2655,801 @@
             }
         }
         // Akhir Modul Kartu TPMS 4 Ban
+
+        // =========================================================================
+        // MODUL CATATAN BBM REAL & REKAP BULANAN-TAHUNAN (INPUT CEPAT TANPA KAMERA)
+        // =========================================================================
+        const FUEL_PREFS_STORAGE_KEY = 'gc_hp_fuel_prefs_v1';
+        const FUEL_TYPES_CATALOG = [
+            { name: 'Pertalite', defaultPrice: 10000 },
+            { name: 'Pertamax', defaultPrice: 12400 },
+            { name: 'Pertamax Turbo', defaultPrice: 13800 },
+            { name: 'Bio Solar', defaultPrice: 6800 },
+            { name: 'Dexlite', defaultPrice: 13500 },
+            { name: 'Pertamina Dex', defaultPrice: 14200 },
+            { name: 'Shell / Lain', defaultPrice: 13200 }
+        ];
+        const FUEL_MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const FUEL_MONTH_LETTER = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+
+        let fuelRecapMode = 'MONTH'; // 'MONTH' | 'YEAR'
+        let fuelSelectedMonthKey = ''; // 'YYYY-MM'
+        let fuelSelectedYear = ''; // 'YYYY'
+        let fuelHistoryExpanded = false;
+        let fuelEditingId = null;
+        let fuelPendingDeleteId = null;
+        let fuelPendingDeleteTimer = null;
+        let fuelSelectedTypeName = 'Pertalite';
+        let fuelLastCardCtx = { obdMonthKey: '', tripKm: 0, obdCostRp: 0, obdLiters: 0 };
+
+        function fuelTodayIso() {
+            const d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        function fuelCurrentMonthKey() {
+            return fuelTodayIso().slice(0, 7);
+        }
+
+        function fuelEsc(value) {
+            return String(value === undefined || value === null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatFuelRp(val) {
+            const n = Math.max(0, Math.round(Number(val) || 0));
+            return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function formatFuelRpShort(val) {
+            const n = Math.max(0, Math.round(Number(val) || 0));
+            if (n >= 1000000) return 'Rp ' + (n / 1000000).toFixed(1).replace('.', ',') + ' jt';
+            if (n >= 1000) return 'Rp ' + Math.round(n / 1000) + ' rb';
+            return 'Rp ' + n;
+        }
+
+        function formatFuelPeriodLabel(mode, periodKey) {
+            if (mode === 'YEAR') return String(periodKey || fuelTodayIso().slice(0, 4));
+            const m = String(periodKey || '').match(/^(\d{4})-(\d{2})$/);
+            if (!m) return String(periodKey || '');
+            const idx = Math.max(0, Math.min(11, parseInt(m[2], 10) - 1));
+            return FUEL_MONTH_SHORT[idx].toUpperCase() + ' ' + m[1];
+        }
+
+        function formatFuelDateId(dateIso) {
+            const m = String(dateIso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!m) return String(dateIso || '-');
+            const idx = Math.max(0, Math.min(11, parseInt(m[2], 10) - 1));
+            return parseInt(m[3], 10) + ' ' + FUEL_MONTH_SHORT[idx] + ' ' + m[1];
+        }
+
+        function loadFuelPrefs() {
+            const prices = {};
+            FUEL_TYPES_CATALOG.forEach(item => { prices[item.name] = item.defaultPrice; });
+            try {
+                const raw = localStorage.getItem(FUEL_PREFS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        if (parsed.prices && typeof parsed.prices === 'object') {
+                            Object.keys(parsed.prices).forEach(k => {
+                                const p = parseInt(parsed.prices[k], 10);
+                                if (isFinite(p) && p >= 1000 && p <= 50000) prices[k] = p;
+                            });
+                        }
+                        return {
+                            lastType: typeof parsed.lastType === 'string' && prices[parsed.lastType] ? parsed.lastType : 'Pertalite',
+                            prices
+                        };
+                    }
+                }
+            } catch (_e) {}
+            return { lastType: 'Pertalite', prices };
+        }
+
+        function saveFuelPrefs(typeName, pricePerLiter) {
+            const prefs = loadFuelPrefs();
+            if (typeName && typeof typeName === 'string') {
+                prefs.lastType = typeName;
+                const cleanPrice = Math.round(Number(pricePerLiter) || 0);
+                if (cleanPrice >= 1000 && cleanPrice <= 50000) {
+                    prefs.prices[typeName] = cleanPrice;
+                }
+            }
+            try { localStorage.setItem(FUEL_PREFS_STORAGE_KEY, JSON.stringify(prefs)); } catch (_e) {}
+        }
+
+        function sanitizeFuelLogEntry(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            const dateIso = String(raw.dateIso || '').trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return null;
+            const totalRp = Math.round(Number(raw.totalRp));
+            const liters = Math.round(Number(raw.liters) * 100) / 100;
+            if (!isFinite(totalRp) || totalRp < 1000 || totalRp > 50000000) return null;
+            if (!isFinite(liters) || liters < 0.1 || liters > 500) return null;
+            let pricePerLiter = Math.round(Number(raw.pricePerLiter) || (totalRp / liters));
+            if (!isFinite(pricePerLiter) || pricePerLiter < 500 || pricePerLiter > 100000) {
+                pricePerLiter = Math.round(totalRp / liters);
+            }
+            const odoNum = Number(raw.odometerKm);
+            const odometerKm = (isFinite(odoNum) && odoNum >= 0 && odoNum <= 5000000) ? Math.round(odoNum) : 0;
+            const rawId = String(raw.id || '').replace(/[^A-Za-z0-9_-]/g, '');
+            const id = rawId.length >= 3 ? rawId.slice(0, 40) : ('FUEL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+            const fuelType = String(raw.fuelType || 'Pertalite').trim().slice(0, 32) || 'Pertalite';
+            const note = String(raw.note || '').trim().slice(0, 80);
+            const createdAt = Number.isFinite(Number(raw.createdAt)) && Number(raw.createdAt) > 0 ? Number(raw.createdAt) : Date.now();
+            return {
+                id,
+                dateIso,
+                fuelType,
+                pricePerLiter,
+                totalRp,
+                liters,
+                odometerKm,
+                fullTank: raw.fullTank !== false,
+                note,
+                createdAt
+            };
+        }
+
+        function computeFuelSegmentMap(allLogs) {
+            const valid = (Array.isArray(allLogs) ? allLogs : []).map(sanitizeFuelLogEntry).filter(Boolean);
+            valid.sort((a, b) => {
+                if (a.dateIso !== b.dateIso) return a.dateIso < b.dateIso ? -1 : 1;
+                if (a.odometerKm > 0 && b.odometerKm > 0 && a.odometerKm !== b.odometerKm) return a.odometerKm - b.odometerKm;
+                return (a.createdAt || 0) - (b.createdAt || 0);
+            });
+            const segMap = new Map();
+            let lastFullOdo = 0;
+            let pendingLiters = 0;
+            let pendingRp = 0;
+            for (const entry of valid) {
+                if (entry.fullTank) {
+                    if (lastFullOdo > 0 && entry.odometerKm > lastFullOdo) {
+                        const segDistKm = entry.odometerKm - lastFullOdo;
+                        const segUsedL = pendingLiters + entry.liters;
+                        const segCostRp = pendingRp + entry.totalRp;
+                        if (segDistKm >= 2 && segDistKm <= 4000 && segUsedL >= 0.2) {
+                            const segKmL = Math.max(1.0, Math.min(99.9, segDistKm / segUsedL));
+                            const segRpKm = Math.round(segCostRp / segDistKm);
+                            segMap.set(entry.id, { segDistKm, segUsedL, segCostRp, segKmL, segRpKm });
+                        }
+                    }
+                    if (entry.odometerKm > 0) {
+                        lastFullOdo = entry.odometerKm;
+                        pendingLiters = 0;
+                        pendingRp = 0;
+                    } else {
+                        lastFullOdo = 0;
+                        pendingLiters = 0;
+                        pendingRp = 0;
+                    }
+                } else if (lastFullOdo > 0) {
+                    pendingLiters += entry.liters;
+                    pendingRp += entry.totalRp;
+                }
+            }
+            return { sortedAsc: valid, segMap };
+        }
+
+        function aggregateFuelRecap(allLogs, mode, periodKey, ctx) {
+            const { sortedAsc, segMap } = computeFuelSegmentMap(allLogs);
+            const prefix = mode === 'YEAR' ? String(periodKey).slice(0, 4) : String(periodKey).slice(0, 7);
+            const filtered = sortedAsc.filter(e => e.dateIso.startsWith(prefix));
+            const filteredDesc = filtered.slice().reverse();
+
+            let totalRp = 0;
+            let totalLiters = 0;
+            let ftfDistKm = 0;
+            let ftfUsedL = 0;
+            let ftfCostRp = 0;
+            const byType = {};
+
+            for (const e of filtered) {
+                totalRp += e.totalRp;
+                totalLiters += e.liters;
+                if (!byType[e.fuelType]) byType[e.fuelType] = { name: e.fuelType, totalRp: 0, liters: 0, count: 0 };
+                byType[e.fuelType].totalRp += e.totalRp;
+                byType[e.fuelType].liters += e.liters;
+                byType[e.fuelType].count += 1;
+                const seg = segMap.get(e.id);
+                if (seg) {
+                    ftfDistKm += seg.segDistKm;
+                    ftfUsedL += seg.segUsedL;
+                    ftfCostRp += seg.segCostRp;
+                }
+            }
+
+            const count = filtered.length;
+            const avgPricePerLiter = totalLiters > 0 ? Math.round(totalRp / totalLiters) : 0;
+            let realKmL = 0;
+            let kmlSub = 'Butuh 2\u00D7 Full Tank';
+            let realRpKm = 0;
+
+            if (ftfDistKm >= 2 && ftfUsedL >= 0.2) {
+                realKmL = Math.max(1.0, Math.min(99.9, ftfDistKm / ftfUsedL));
+                kmlSub = 'Full-to-Full (' + Math.round(ftfDistKm).toLocaleString('id-ID') + ' km)';
+                realRpKm = Math.round(ftfCostRp / ftfDistKm);
+            } else if (mode === 'MONTH' && ctx && ctx.obdMonthKey === prefix && Number(ctx.tripKm) >= 5 && totalLiters >= 0.5) {
+                realKmL = Math.max(1.0, Math.min(99.9, Number(ctx.tripKm) / totalLiters));
+                kmlSub = 'Estimasi KM bulan';
+                realRpKm = Math.round(totalRp / Number(ctx.tripKm));
+            }
+
+            let compareText = count > 0 ? 'Tersimpan offline di HP' : 'Tekan + Isi BBM di atas';
+            let monthlyBreakdown = [];
+            let peakMonth = null;
+            let activeMonthsCount = 0;
+            let avgMonthlyRp = 0;
+
+            if (mode === 'YEAR') {
+                const yr = prefix;
+                for (let m = 0; m < 12; m++) {
+                    const mk = yr + '-' + String(m + 1).padStart(2, '0');
+                    const mLogs = filtered.filter(e => e.dateIso.slice(0, 7) === mk);
+                    const mRp = mLogs.reduce((s, e) => s + e.totalRp, 0);
+                    const mL = mLogs.reduce((s, e) => s + e.liters, 0);
+                    let mDist = 0;
+                    let mUsed = 0;
+                    for (const e of mLogs) {
+                        const seg = segMap.get(e.id);
+                        if (seg) { mDist += seg.segDistKm; mUsed += seg.segUsedL; }
+                    }
+                    const item = {
+                        monthKey: mk,
+                        shortLabel: FUEL_MONTH_SHORT[m],
+                        letter: FUEL_MONTH_LETTER[m],
+                        count: mLogs.length,
+                        totalRp: mRp,
+                        totalLiters: mL,
+                        avgKmL: (mDist >= 2 && mUsed >= 0.2) ? Math.max(1.0, Math.min(99.9, mDist / mUsed)) : 0
+                    };
+                    monthlyBreakdown.push(item);
+                    if (item.count > 0) {
+                        activeMonthsCount++;
+                        if (!peakMonth || item.totalRp > peakMonth.totalRp) peakMonth = item;
+                    }
+                }
+                avgMonthlyRp = activeMonthsCount > 0 ? Math.round(totalRp / activeMonthsCount) : 0;
+                compareText = activeMonthsCount > 0
+                    ? ('Rata2: ' + formatFuelRpShort(avgMonthlyRp) + '/bln (' + activeMonthsCount + ' bln)')
+                    : ('Belum ada catatan ' + yr);
+            } else if (ctx && ctx.obdMonthKey === prefix && Number(ctx.obdCostRp) > 0 && totalRp > 0) {
+                const obdRp = Math.round(Number(ctx.obdCostRp));
+                const diffPct = Math.round(((totalRp - obdRp) / obdRp) * 100);
+                compareText = 'vs OBD: ' + formatFuelRpShort(obdRp) + ' (' + (diffPct >= 0 ? '+' : '') + diffPct + '%)';
+            } else if (count > 0 && realRpKm === 0) {
+                compareText = 'Isi Odo & Full Tank u/ Rp/km';
+            }
+
+            const fuelTypeBreakdown = Object.values(byType)
+                .sort((a, b) => b.totalRp - a.totalRp)
+                .map(t => ({
+                    name: t.name,
+                    totalRp: t.totalRp,
+                    liters: t.liters,
+                    count: t.count,
+                    pct: totalRp > 0 ? Math.round((t.totalRp / totalRp) * 100) : 0
+                }));
+
+            return {
+                mode,
+                periodKey: prefix,
+                count,
+                totalRp,
+                totalLiters,
+                avgPricePerLiter,
+                realKmL,
+                kmlSub,
+                realRpKm,
+                compareText,
+                fuelTypeBreakdown,
+                monthlyBreakdown,
+                peakMonth,
+                activeMonthsCount,
+                avgMonthlyRp,
+                entriesDesc: filteredDesc,
+                segMap
+            };
+        }
+
+        function ensureFuelRecapPeriodInitialized() {
+            const curM = fuelCurrentMonthKey();
+            if (!/^\d{4}-\d{2}$/.test(fuelSelectedMonthKey)) fuelSelectedMonthKey = curM;
+            if (!/^\d{4}$/.test(fuelSelectedYear)) fuelSelectedYear = curM.slice(0, 4);
+        }
+
+        function setFuelRecapMode(mode) {
+            fuelRecapMode = mode === 'YEAR' ? 'YEAR' : 'MONTH';
+            fuelHistoryExpanded = false;
+            ensureFuelRecapPeriodInitialized();
+            if (fuelRecapMode === 'YEAR' && fuelSelectedMonthKey) {
+                fuelSelectedYear = fuelSelectedMonthKey.slice(0, 4);
+            }
+            const car = typeof vehiclesMap !== 'undefined' ? vehiclesMap[activeCarCode] : null;
+            renderFuelLogCard(car, fuelLastCardCtx.obdMonthKey, fuelLastCardCtx.tripKm, fuelLastCardCtx.obdCostRp, fuelLastCardCtx.obdLiters);
+        }
+
+        function stepFuelRecapPeriod(delta) {
+            ensureFuelRecapPeriodInitialized();
+            fuelHistoryExpanded = false;
+            const step = Number(delta) < 0 ? -1 : 1;
+            if (fuelRecapMode === 'YEAR') {
+                const yr = Math.max(2020, Math.min(2099, (parseInt(fuelSelectedYear, 10) || 2026) + step));
+                fuelSelectedYear = String(yr);
+            } else {
+                const parts = fuelSelectedMonthKey.split('-');
+                const d = new Date(parseInt(parts[0], 10), (parseInt(parts[1], 10) - 1) + step, 1);
+                fuelSelectedMonthKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                fuelSelectedYear = String(d.getFullYear());
+            }
+            const car = typeof vehiclesMap !== 'undefined' ? vehiclesMap[activeCarCode] : null;
+            renderFuelLogCard(car, fuelLastCardCtx.obdMonthKey, fuelLastCardCtx.tripKm, fuelLastCardCtx.obdCostRp, fuelLastCardCtx.obdLiters);
+        }
+
+        function jumpToFuelMonth(monthKey) {
+            if (!/^\d{4}-\d{2}$/.test(String(monthKey || ''))) return;
+            fuelRecapMode = 'MONTH';
+            fuelSelectedMonthKey = monthKey;
+            fuelSelectedYear = monthKey.slice(0, 4);
+            fuelHistoryExpanded = false;
+            const car = typeof vehiclesMap !== 'undefined' ? vehiclesMap[activeCarCode] : null;
+            renderFuelLogCard(car, fuelLastCardCtx.obdMonthKey, fuelLastCardCtx.tripKm, fuelLastCardCtx.obdCostRp, fuelLastCardCtx.obdLiters);
+        }
+
+        function toggleFuelHistoryExpanded() {
+            fuelHistoryExpanded = !fuelHistoryExpanded;
+            const car = typeof vehiclesMap !== 'undefined' ? vehiclesMap[activeCarCode] : null;
+            renderFuelLogCard(car, fuelLastCardCtx.obdMonthKey, fuelLastCardCtx.tripKm, fuelLastCardCtx.obdCostRp, fuelLastCardCtx.obdLiters);
+        }
+
+        function renderFuelLogCard(car, obdMonthKey, tripKm, obdCostRp, obdLiters) {
+            ensureFuelRecapPeriodInitialized();
+            if (obdMonthKey !== undefined) {
+                fuelLastCardCtx = {
+                    obdMonthKey: obdMonthKey || '',
+                    tripKm: Number(tripKm || 0),
+                    obdCostRp: Number(obdCostRp || 0),
+                    obdLiters: Number(obdLiters || 0)
+                };
+            }
+
+            const tabMonth = document.getElementById('fl-tab-month');
+            const tabYear = document.getElementById('fl-tab-year');
+            if (tabMonth && tabYear) {
+                tabMonth.className = fuelRecapMode === 'MONTH'
+                    ? 'px-3 py-1.5 rounded-lg bg-[#38bdf8] text-black text-[10px] font-extrabold tracking-wider transition'
+                    : 'px-3 py-1.5 rounded-lg text-zinc-400 text-[10px] font-extrabold tracking-wider transition';
+                tabYear.className = fuelRecapMode === 'YEAR'
+                    ? 'px-3 py-1.5 rounded-lg bg-[#38bdf8] text-black text-[10px] font-extrabold tracking-wider transition'
+                    : 'px-3 py-1.5 rounded-lg text-zinc-400 text-[10px] font-extrabold tracking-wider transition';
+            }
+
+            const periodKey = fuelRecapMode === 'YEAR' ? fuelSelectedYear : fuelSelectedMonthKey;
+            const periodLbl = document.getElementById('fl-period-label');
+            if (periodLbl) periodLbl.innerText = formatFuelPeriodLabel(fuelRecapMode, periodKey);
+
+            const logs = (car && Array.isArray(car.fuelLogs)) ? car.fuelLogs : [];
+            const summary = aggregateFuelRecap(logs, fuelRecapMode, periodKey, fuelLastCardCtx);
+
+            const rpEl = document.getElementById('fl-sum-rp');
+            const cntEl = document.getElementById('fl-sum-count');
+            const litEl = document.getElementById('fl-sum-liters');
+            const avgPEl = document.getElementById('fl-sum-avgprice');
+            const kmlEl = document.getElementById('fl-sum-kml');
+            const kmlSubEl = document.getElementById('fl-sum-kml-sub');
+            const rpkmEl = document.getElementById('fl-sum-rpkm');
+            const cmpEl = document.getElementById('fl-sum-compare');
+
+            if (rpEl) rpEl.innerText = formatFuelRp(summary.totalRp);
+            if (cntEl) cntEl.innerText = summary.count + '\u00D7 pengisian';
+            if (litEl) litEl.innerText = summary.totalLiters.toFixed(1).replace('.', ',') + ' L';
+            if (avgPEl) avgPEl.innerText = 'Rata2 ' + formatFuelRp(summary.avgPricePerLiter) + '/L';
+            if (kmlEl) kmlEl.innerText = summary.realKmL > 0 ? (summary.realKmL.toFixed(1).replace('.', ',') + ' km/L') : '-- km/L';
+            if (kmlSubEl) kmlSubEl.innerText = summary.kmlSub;
+            if (rpkmEl) rpkmEl.innerText = summary.realRpKm > 0 ? (formatFuelRp(summary.realRpKm) + '/km') : 'Rp 0/km';
+            if (cmpEl) cmpEl.innerText = summary.compareText;
+
+            const typeEl = document.getElementById('fl-type-breakdown');
+            if (typeEl) {
+                if (summary.fuelTypeBreakdown.length > 0) {
+                    typeEl.classList.remove('hidden');
+                    typeEl.innerText = 'Jenis BBM: ' + summary.fuelTypeBreakdown
+                        .map(t => t.name + ' ' + t.pct + '% (' + t.liters.toFixed(1).replace('.', ',') + ' L)')
+                        .join(' \u2022 ');
+                } else {
+                    typeEl.classList.add('hidden');
+                    typeEl.innerText = '';
+                }
+            }
+
+            const yearlySec = document.getElementById('fl-yearly-section');
+            if (yearlySec) {
+                if (fuelRecapMode === 'YEAR') {
+                    yearlySec.classList.remove('hidden');
+                    const peakEl = document.getElementById('fl-yearly-peak');
+                    if (peakEl) {
+                        peakEl.innerText = summary.peakMonth
+                            ? ('Puncak: ' + summary.peakMonth.shortLabel + ' (' + formatFuelRpShort(summary.peakMonth.totalRp) + ')')
+                            : 'Puncak: --';
+                    }
+                    const maxRp = Math.max(100000, ...summary.monthlyBreakdown.map(m => m.totalRp));
+                    const curM = fuelCurrentMonthKey();
+                    const barsEl = document.getElementById('fl-yearly-bars');
+                    if (barsEl) {
+                        barsEl.innerHTML = summary.monthlyBreakdown.map(m => {
+                            const hPx = m.totalRp > 0 ? Math.max(10, Math.round((m.totalRp / maxRp) * 84)) : 4;
+                            const isPeak = summary.peakMonth && summary.peakMonth.monthKey === m.monthKey;
+                            const isCur = m.monthKey === curM;
+                            const colorCls = isPeak
+                                ? 'bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.45)]'
+                                : (isCur ? 'bg-[#38bdf8]' : (m.totalRp > 0 ? 'bg-emerald-400/80' : 'bg-zinc-800'));
+                            const topVal = m.totalRp > 0 ? (m.totalRp >= 1000000 ? ((m.totalRp / 1000000).toFixed(1).replace('.', ',') + 'jt') : (Math.round(m.totalRp / 1000) + 'k')) : '';
+                            return `<button type="button" onclick="jumpToFuelMonth('${m.monthKey}')" class="flex-1 flex flex-col items-center justify-end h-full focus:outline-none">
+                                <span class="text-[8px] font-mono-tech text-zinc-400 leading-none mb-1">${topVal}</span>
+                                <span class="w-full max-w-[18px] rounded-t ${colorCls}" style="height:${hPx}px;"></span>
+                            </button>`;
+                        }).join('');
+                    }
+                    const labelsEl = document.getElementById('fl-yearly-labels');
+                    if (labelsEl) {
+                        labelsEl.innerHTML = summary.monthlyBreakdown.map(m =>
+                            `<span class="flex-1 text-center ${m.count > 0 ? 'text-zinc-200 font-extrabold' : 'text-zinc-600'}">${m.letter}</span>`
+                        ).join('');
+                    }
+                    const mListEl = document.getElementById('fl-yearly-month-list');
+                    if (mListEl) {
+                        const activeMonths = summary.monthlyBreakdown.filter(m => m.count > 0).reverse();
+                        if (activeMonths.length === 0) {
+                            mListEl.innerHTML = `<div class="text-[11px] text-zinc-500 text-center py-2">Belum ada catatan pengisian di tahun ${fuelEsc(summary.periodKey)}.</div>`;
+                        } else {
+                            mListEl.innerHTML = activeMonths.map(m => `
+                                <button type="button" onclick="jumpToFuelMonth('${m.monthKey}')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/40 border border-zinc-800/90 text-left">
+                                    <div class="min-w-0">
+                                        <span class="font-mono-tech text-xs font-extrabold text-white">${fuelEsc(m.shortLabel)} ${fuelEsc(summary.periodKey)}</span>
+                                        <span class="font-mono-tech text-[10px] text-zinc-400 ml-1.5">${m.count}&times; &bull; ${m.totalLiters.toFixed(1).replace('.', ',')} L</span>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <div class="font-mono-tech text-xs font-black text-emerald-300">${formatFuelRp(m.totalRp)}</div>
+                                        ${m.avgKmL > 0 ? `<div class="font-mono-tech text-[9.5px] text-[#38bdf8]">${m.avgKmL.toFixed(1).replace('.', ',')} km/L</div>` : ''}
+                                    </div>
+                                </button>
+                            `).join('');
+                        }
+                    }
+                } else {
+                    yearlySec.classList.add('hidden');
+                }
+            }
+
+            const histTitle = document.getElementById('fl-history-title');
+            if (histTitle) histTitle.innerText = 'RIWAYAT PENGISIAN (' + summary.count + ')';
+
+            const toggleBtn = document.getElementById('fl-history-toggle-btn');
+            if (toggleBtn) {
+                if (summary.count > 5) {
+                    toggleBtn.classList.remove('hidden');
+                    toggleBtn.innerText = fuelHistoryExpanded ? 'Ringkas' : ('Lihat Semua (' + summary.count + ')');
+                } else {
+                    toggleBtn.classList.add('hidden');
+                }
+            }
+
+            const listEl = document.getElementById('fl-history-list');
+            if (listEl) {
+                if (summary.entriesDesc.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="trip-box rounded-2xl p-4 text-center">
+                            <div class="font-mono-tech text-xs font-extrabold text-zinc-300">BELUM ADA CATATAN BBM</div>
+                            <div class="text-[11px] text-zinc-500 mt-1">Ketuk <strong>+ Isi BBM</strong> setelah mengisi bensin agar total Rp &amp; liter real per bulan/tahun terekam otomatis.</div>
+                        </div>
+                    `;
+                } else {
+                    const visible = fuelHistoryExpanded ? summary.entriesDesc : summary.entriesDesc.slice(0, 5);
+                    listEl.innerHTML = visible.map(e => {
+                        const seg = summary.segMap.get(e.id);
+                        const isConfirmDel = fuelPendingDeleteId === e.id;
+                        const odoTxt = e.odometerKm > 0 ? ('Odo ' + e.odometerKm.toLocaleString('id-ID') + ' km') : 'Odo --';
+                        const kmlPill = seg
+                            ? `<span class="px-1.5 py-0.5 rounded-md bg-[#38bdf8]/15 border border-[#38bdf8]/35 text-[#38bdf8] font-mono-tech text-[9.5px] font-extrabold">${seg.segKmL.toFixed(1).replace('.', ',')} km/L</span>`
+                            : '';
+                        const tankPill = e.fullTank
+                            ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[9px] font-extrabold">FULL</span>`
+                            : `<span class="px-1.5 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-400 text-[9px] font-extrabold">PARSIAL</span>`;
+                        const noteHtml = e.note ? `<div class="text-[10px] text-zinc-400 mt-1 truncate">${fuelEsc(e.note)}</div>` : '';
+                        return `
+                            <div class="trip-box rounded-2xl p-3 space-y-1.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center flex-wrap gap-1.5">
+                                            <span class="font-mono-tech text-xs font-extrabold text-white">${fuelEsc(formatFuelDateId(e.dateIso))}</span>
+                                            <span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[9.5px] font-extrabold">${fuelEsc(e.fuelType)}</span>
+                                            ${tankPill}
+                                            ${kmlPill}
+                                        </div>
+                                        <div class="font-mono-tech text-[10.5px] text-zinc-400 mt-1">
+                                            ${e.liters.toFixed(2).replace('.', ',')} L &times; ${formatFuelRp(e.pricePerLiter)} &bull; ${odoTxt}
+                                        </div>
+                                        ${noteHtml}
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <div class="font-mono-tech text-sm font-black text-emerald-300">${formatFuelRp(e.totalRp)}</div>
+                                        <div class="flex items-center justify-end gap-1.5 mt-1.5">
+                                            <button type="button" onclick="openFuelQuickModal('${fuelEsc(e.id)}')" class="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-700 text-[9.5px] font-extrabold text-zinc-300">Edit</button>
+                                            <button type="button" onclick="deleteFuelLogEntry('${fuelEsc(e.id)}')" class="px-2 py-0.5 rounded-md ${isConfirmDel ? 'bg-red-600 text-white border-red-400' : 'bg-zinc-900 border-zinc-700 text-red-300'} border text-[9.5px] font-extrabold">${isConfirmDel ? 'Yakin?' : 'Hapus'}</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        function renderFuelTypeChips(selectedName) {
+            const box = document.getElementById('fl-fuel-chips');
+            if (!box) return;
+            box.innerHTML = FUEL_TYPES_CATALOG.map(item => {
+                const active = item.name === selectedName;
+                const cls = active
+                    ? 'px-3 py-1.5 rounded-xl bg-[#38bdf8] text-black border border-[#7dd3fc] text-[11px] font-extrabold'
+                    : 'px-3 py-1.5 rounded-xl bg-zinc-900 text-zinc-300 border border-zinc-700 text-[11px] font-bold';
+                return `<button type="button" onclick="selectFuelQuickType('${fuelEsc(item.name)}')" class="${cls}">${fuelEsc(item.name)}</button>`;
+            }).join('');
+        }
+
+        function updateFuelQuickPreview() {
+            const prevEl = document.getElementById('fl-in-preview');
+            if (!prevEl) return;
+            const totalRp = Math.round(Number(document.getElementById('fl-in-total-rp')?.value) || 0);
+            const liters = Number(document.getElementById('fl-in-liters')?.value) || 0;
+            const price = Math.round(Number(document.getElementById('fl-in-price')?.value) || 0);
+            if (totalRp > 0 && liters > 0) {
+                prevEl.innerText = fuelSelectedTypeName + ': ' + liters.toFixed(2).replace('.', ',') + ' L \u00D7 ' + formatFuelRp(price) + ' = ' + formatFuelRp(totalRp);
+            } else {
+                prevEl.innerText = 'Pilih nominal cepat atau isi Total Rp / Liter';
+            }
+        }
+
+        function selectFuelQuickType(name) {
+            const found = FUEL_TYPES_CATALOG.find(i => i.name === name);
+            fuelSelectedTypeName = found ? found.name : 'Pertalite';
+            const prefs = loadFuelPrefs();
+            const price = prefs.prices[fuelSelectedTypeName] || (found ? found.defaultPrice : 10000);
+            const priceEl = document.getElementById('fl-in-price');
+            if (priceEl) priceEl.value = String(price);
+            renderFuelTypeChips(fuelSelectedTypeName);
+            onFuelQuickPriceInput();
+        }
+
+        function applyFuelQuickNominal(amountRp) {
+            const totalEl = document.getElementById('fl-in-total-rp');
+            if (totalEl) totalEl.value = String(Math.round(Number(amountRp) || 0));
+            onFuelQuickTotalInput();
+        }
+
+        function onFuelQuickTotalInput() {
+            const totalRp = Number(document.getElementById('fl-in-total-rp')?.value) || 0;
+            const price = Number(document.getElementById('fl-in-price')?.value) || 0;
+            const litEl = document.getElementById('fl-in-liters');
+            if (litEl && totalRp > 0 && price > 0) {
+                litEl.value = (totalRp / price).toFixed(2);
+            }
+            updateFuelQuickPreview();
+        }
+
+        function onFuelQuickLitersInput() {
+            const liters = Number(document.getElementById('fl-in-liters')?.value) || 0;
+            const price = Number(document.getElementById('fl-in-price')?.value) || 0;
+            const totalEl = document.getElementById('fl-in-total-rp');
+            if (totalEl && liters > 0 && price > 0) {
+                totalEl.value = String(Math.round(liters * price));
+            }
+            updateFuelQuickPreview();
+        }
+
+        function onFuelQuickPriceInput() {
+            const totalRp = Number(document.getElementById('fl-in-total-rp')?.value) || 0;
+            const liters = Number(document.getElementById('fl-in-liters')?.value) || 0;
+            const price = Number(document.getElementById('fl-in-price')?.value) || 0;
+            const litEl = document.getElementById('fl-in-liters');
+            const totalEl = document.getElementById('fl-in-total-rp');
+            if (price > 0) {
+                if (totalRp > 0 && litEl) litEl.value = (totalRp / price).toFixed(2);
+                else if (liters > 0 && totalEl) totalEl.value = String(Math.round(liters * price));
+            }
+            updateFuelQuickPreview();
+        }
+
+        function openFuelQuickModal(editId) {
+            const car = typeof vehiclesMap !== 'undefined' ? vehiclesMap[activeCarCode] : null;
+            if (!car) {
+                if (typeof showToast === 'function') showToast('Hubungkan mobil dulu di menu Pairing');
+                return;
+            }
+            if (!Array.isArray(car.fuelLogs)) car.fuelLogs = [];
+            const existing = editId ? car.fuelLogs.find(e => e && e.id === editId) : null;
+            fuelEditingId = existing ? existing.id : null;
+
+            const titleEl = document.getElementById('fl-modal-title');
+            const saveBtn = document.getElementById('fl-modal-save-btn');
+            if (titleEl) titleEl.innerText = existing ? 'Edit Pengisian BBM' : 'Catat Pengisian BBM';
+            if (saveBtn) saveBtn.innerText = existing ? 'Simpan Perubahan' : 'Simpan Pengisian';
+
+            const prefs = loadFuelPrefs();
+            fuelSelectedTypeName = existing ? existing.fuelType : prefs.lastType;
+            renderFuelTypeChips(fuelSelectedTypeName);
+
+            const priceEl = document.getElementById('fl-in-price');
+            const totalEl = document.getElementById('fl-in-total-rp');
+            const litEl = document.getElementById('fl-in-liters');
+            const odoEl = document.getElementById('fl-in-odo');
+            const odoHint = document.getElementById('fl-in-odo-hint');
+            const dateEl = document.getElementById('fl-in-date');
+            const fullEl = document.getElementById('fl-in-full');
+            const noteEl = document.getElementById('fl-in-note');
+
+            const defaultPrice = existing ? existing.pricePerLiter : (prefs.prices[fuelSelectedTypeName] || 10000);
+            if (priceEl) priceEl.value = String(defaultPrice);
+            if (totalEl) totalEl.value = existing ? String(existing.totalRp) : '';
+            if (litEl) litEl.value = existing ? existing.liters.toFixed(2) : '';
+
+            const syncedOdo = Math.max(0, Math.round(Number(car.odometerKm || 0)));
+            if (odoEl) odoEl.value = existing ? String(existing.odometerKm || 0) : (syncedOdo > 0 ? String(syncedOdo) : '');
+            if (odoHint) odoHint.innerText = syncedOdo > 0 ? ('Sinkron Headunit: ' + syncedOdo.toLocaleString('id-ID') + ' km') : 'Isi manual bila belum sinkron';
+            if (dateEl) dateEl.value = existing ? existing.dateIso : fuelTodayIso();
+            if (fullEl) fullEl.checked = existing ? existing.fullTank !== false : true;
+            if (noteEl) noteEl.value = existing ? (existing.note || '') : '';
+
+            updateFuelQuickPreview();
+            const modal = document.getElementById('fuel-quick-modal');
+            if (modal) modal.classList.remove('hidden-tab');
+        }
+
+        function closeFuelQuickModal() {
+            fuelEditingId = null;
+            const modal = document.getElementById('fuel-quick-modal');
+            if (modal) modal.classList.add('hidden-tab');
+        }
+
+        function saveFuelQuickEntry() {
+            const car = typeof vehiclesMap !== 'undefined' ? vehiclesMap[activeCarCode] : null;
+            if (!car) return false;
+            if (!Array.isArray(car.fuelLogs)) car.fuelLogs = [];
+
+            const totalRp = Math.round(Number(document.getElementById('fl-in-total-rp')?.value) || 0);
+            const pricePerLiter = Math.round(Number(document.getElementById('fl-in-price')?.value) || 0);
+            let liters = Number(document.getElementById('fl-in-liters')?.value) || 0;
+            if (liters <= 0 && totalRp > 0 && pricePerLiter > 0) {
+                liters = Number((totalRp / pricePerLiter).toFixed(2));
+            }
+            const dateIso = String(document.getElementById('fl-in-date')?.value || fuelTodayIso()).trim();
+            const odometerKm = Math.max(0, Math.round(Number(document.getElementById('fl-in-odo')?.value) || 0));
+            const fullTank = document.getElementById('fl-in-full') ? document.getElementById('fl-in-full').checked === true : true;
+            const note = String(document.getElementById('fl-in-note')?.value || '').trim();
+
+            const existingIdx = fuelEditingId ? car.fuelLogs.findIndex(e => e && e.id === fuelEditingId) : -1;
+            const entry = sanitizeFuelLogEntry({
+                id: existingIdx >= 0 ? car.fuelLogs[existingIdx].id : ('FUEL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                dateIso,
+                fuelType: fuelSelectedTypeName,
+                pricePerLiter: pricePerLiter > 0 ? pricePerLiter : Math.round(totalRp / Math.max(0.1, liters)),
+                totalRp,
+                liters,
+                odometerKm,
+                fullTank,
+                note,
+                createdAt: existingIdx >= 0 ? car.fuelLogs[existingIdx].createdAt : Date.now()
+            });
+
+            if (!entry) {
+                if (typeof showToast === 'function') showToast('Masukkan total bayar (min Rp 1.000) & liter yang valid');
+                return false;
+            }
+
+            if (existingIdx >= 0) {
+                car.fuelLogs[existingIdx] = entry;
+            } else {
+                car.fuelLogs.unshift(entry);
+            }
+            saveFuelPrefs(entry.fuelType, entry.pricePerLiter);
+            fuelSelectedMonthKey = entry.dateIso.slice(0, 7);
+            fuelSelectedYear = entry.dateIso.slice(0, 4);
+            if (typeof saveVehiclesToStorage === 'function') saveVehiclesToStorage();
+            closeFuelQuickModal();
+            renderFuelLogCard(car, fuelLastCardCtx.obdMonthKey, fuelLastCardCtx.tripKm, fuelLastCardCtx.obdCostRp, fuelLastCardCtx.obdLiters);
+            if (typeof showToast === 'function') {
+                showToast((existingIdx >= 0 ? 'Catatan BBM diperbarui: ' : 'Pengisian BBM disimpan: ') + formatFuelRp(entry.totalRp) + ' (' + entry.liters.toFixed(1).replace('.', ',') + ' L)');
+            }
+            return true;
+        }
+
+        function deleteFuelLogEntry(entryId) {
+            const car = typeof vehiclesMap !== 'undefined' ? vehiclesMap[activeCarCode] : null;
+            if (!car || !Array.isArray(car.fuelLogs)) return false;
+            if (fuelPendingDeleteId !== entryId) {
+                fuelPendingDeleteId = entryId;
+                if (fuelPendingDeleteTimer) clearTimeout(fuelPendingDeleteTimer);
+                fuelPendingDeleteTimer = setTimeout(function() {
+                    fuelPendingDeleteId = null;
+                    renderFuelLogCard(car, fuelLastCardCtx.obdMonthKey, fuelLastCardCtx.tripKm, fuelLastCardCtx.obdCostRp, fuelLastCardCtx.obdLiters);
+                }, 3500);
+                renderFuelLogCard(car, fuelLastCardCtx.obdMonthKey, fuelLastCardCtx.tripKm, fuelLastCardCtx.obdCostRp, fuelLastCardCtx.obdLiters);
+                return false;
+            }
+            fuelPendingDeleteId = null;
+            if (fuelPendingDeleteTimer) { clearTimeout(fuelPendingDeleteTimer); fuelPendingDeleteTimer = null; }
+            const before = car.fuelLogs.length;
+            car.fuelLogs = car.fuelLogs.filter(e => e && e.id !== entryId);
+            if (car.fuelLogs.length !== before) {
+                if (typeof saveVehiclesToStorage === 'function') saveVehiclesToStorage();
+                renderFuelLogCard(car, fuelLastCardCtx.obdMonthKey, fuelLastCardCtx.tripKm, fuelLastCardCtx.obdCostRp, fuelLastCardCtx.obdLiters);
+                if (typeof showToast === 'function') showToast('Catatan pengisian BBM dihapus');
+                return true;
+            }
+            return false;
+        }
+
+        function buildFuelRecapShareText(car, mode, periodKey) {
+            const logs = (car && Array.isArray(car.fuelLogs)) ? car.fuelLogs : [];
+            const summary = aggregateFuelRecap(logs, mode, periodKey, fuelLastCardCtx);
+            const carName = (car && car.vehicleName) ? car.vehicleName : 'PangLink';
+            const periodLabel = formatFuelPeriodLabel(mode, summary.periodKey);
+            const lines = [
+                'REKAP BBM REAL PANGLINK (' + periodLabel + ')',
+                'Kendaraan: ' + carName,
+                'Total Pengeluaran: ' + formatFuelRp(summary.totalRp) + ' (' + summary.count + 'x isi)',
+                'Total Liter: ' + summary.totalLiters.toFixed(2).replace('.', ',') + ' L (Rata2 ' + formatFuelRp(summary.avgPricePerLiter) + '/L)'
+            ];
+            if (summary.realKmL > 0) {
+                lines.push('Konsumsi Real: ' + summary.realKmL.toFixed(1).replace('.', ',') + ' km/L (' + summary.kmlSub + ')');
+            }
+            if (summary.realRpKm > 0) {
+                lines.push('Biaya Real: ' + formatFuelRp(summary.realRpKm) + ' / km');
+            }
+            if (summary.fuelTypeBreakdown.length > 0) {
+                lines.push('Jenis BBM: ' + summary.fuelTypeBreakdown.map(t => t.name + ' ' + t.pct + '%').join(', '));
+            }
+            if (mode === 'YEAR') {
+                const activeMonths = summary.monthlyBreakdown.filter(m => m.count > 0);
+                if (activeMonths.length > 0) {
+                    lines.push('', 'Rincian Per Bulan:');
+                    activeMonths.forEach(m => {
+                        lines.push('- ' + m.shortLabel + ' ' + summary.periodKey + ': ' + formatFuelRp(m.totalRp) + ' (' + m.totalLiters.toFixed(1).replace('.', ',') + ' L, ' + m.count + 'x)');
+                    });
+                }
+            }
+            return lines.join('\n');
+        }
+
+        function shareFuelRecap() {
+            const car = typeof vehiclesMap !== 'undefined' ? vehiclesMap[activeCarCode] : null;
+            if (!car) {
+                if (typeof showToast === 'function') showToast('Belum ada kendaraan aktif untuk dibagikan');
+                return;
+            }
+            ensureFuelRecapPeriodInitialized();
+            const periodKey = fuelRecapMode === 'YEAR' ? fuelSelectedYear : fuelSelectedMonthKey;
+            const title = 'Rekap BBM ' + (car.vehicleName || 'PangLink') + ' - ' + formatFuelPeriodLabel(fuelRecapMode, periodKey);
+            const text = buildFuelRecapShareText(car, fuelRecapMode, periodKey);
+            if (window.AndroidBridge && window.AndroidBridge.shareText) {
+                window.AndroidBridge.shareText(title, text);
+            } else if (navigator.share) {
+                navigator.share({ title: title, text: text }).catch(function() {});
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function() {
+                    if (typeof showToast === 'function') showToast('Rekap BBM disalin ke clipboard');
+                }).catch(function() {});
+            } else if (typeof showToast === 'function') {
+                showToast('Rekap BBM siap dibagikan');
+            }
+        }
+        // Akhir Modul Catatan BBM Real
 
         function applyIncomingService(payload, session) {
             if (!payload || !Array.isArray(payload.components) || !session) return;

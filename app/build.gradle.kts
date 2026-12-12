@@ -55,7 +55,7 @@ android {
         applicationId = "com.panglink.companion"
         minSdk = 24
         targetSdk = 34
-        versionCode = (findProperty("versionCodeOverride") as String?)?.toIntOrNull() ?: 21
+        versionCode = (findProperty("versionCodeOverride") as String?)?.toIntOrNull() ?: 22
         versionName = (findProperty("versionNameOverride") as String?)?.takeIf { it.isNotBlank() } ?: "1.4"
         buildConfigField("String", "SYNC_PROVIDER", buildConfigString(syncProvider))
         buildConfigField("String", "ABLY_API_KEY", buildConfigString(ablyApiKey))
